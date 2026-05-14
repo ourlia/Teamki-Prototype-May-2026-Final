@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teamki — AI-supported teamwork, made clear.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #4DBFEF;
+      --blue-2: #D0EFFF;
+      --blue-3: #E8F7FF;
+      --blue-dark: #0C7AAF;
+      --blue-glow: rgba(77,191,239,.22);
+      --text: #0E2E44;
+      --text-2: #1E4A65;
+      --muted: #6888A0;
+      --muted-2: #92AEBF;
+      --surface: #FFFFFF;
+      --page: #F0F9FF;
+      --page-2: #F7FCFF;
+      --line: #D8ECF8;
+      --line-2: #EAF5FB;
+      --soft: #E5F6FF;
+      --green: #28C08A;
+      --green-soft: #E0FBF2;
+      --amber: #F5A623;
+      --amber-soft: #FFF4E0;
+      --red: #F0546A;
+      --red-soft: #FFEAED;
+      --shadow-xs: 0 2px 8px rgba(12,58,86,.06);
+      --shadow-sm: 0 4px 16px rgba(12,58,86,.08);
+      --shadow-md: 0 8px 28px rgba(12,58,86,.10);
+      --shadow-lg: 0 20px 56px rgba(12,58,86,.13);
+      --shadow-blue: 0 12px 32px rgba(77,191,239,.28);
+      --radius-sm: 14px;
+      --radius: 20px;
+      --radius-lg: 28px;
+      --radius-xl: 36px;
+      --sidebar-w: 272px;
+      --transition: .18s cubic-bezier(.25,.8,.25,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--page);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; cursor: pointer; border: 0; outline: none; }
+    button { background: none; }
+
+    /* ─── SCREENS ─── */
+    .screen { display: none; min-height: 100vh; width: 100%; }
+    .screen.active { display: flex; }
+    #app.active { display: block; }
+    #choose.active { align-items: stretch; }
+    #choose.active .choose { width: 100%; }
+
+    /* ─── TYPOGRAPHY ─── */
+    .display { font-family: 'Sora', sans-serif; }
+
+    /* ─── BRAND ─── */
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Sora', sans-serif; font-weight: 800; font-size: 22px;
+      letter-spacing: -.04em; color: var(--text);
+    }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: linear-gradient(140deg, #5FC8F2 0%, #0BA5E9 100%);
+      display: grid; place-items: center; color: white;
+      font-family: 'Sora', sans-serif; font-weight: 800; font-size: 17px;
+      box-shadow: 0 6px 16px rgba(77,191,239,.38), inset 0 1px 0 rgba(255,255,255,.3);
+      flex: 0 0 auto;
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      height: 42px; border-radius: var(--radius-sm); padding: 0 18px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-weight: 600; font-size: 13.5px; letter-spacing: -.01em;
+      transition: var(--transition); white-space: nowrap;
+      background: white; color: var(--text);
+      border: 1px solid var(--line); box-shadow: var(--shadow-xs);
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .btn:active { transform: translateY(0); }
+    .btn.primary {
+      background: linear-gradient(135deg, #5ECBF5 0%, #0BA5E9 100%);
+      color: white; border-color: transparent;
+      box-shadow: var(--shadow-blue);
+    }
+    .btn.primary:hover { box-shadow: 0 16px 40px rgba(77,191,239,.38); }
+    .btn.ghost { background: transparent; box-shadow: none; color: var(--muted); border-color: transparent; }
+    .btn.ghost:hover { background: var(--soft); color: var(--blue-dark); transform: none; box-shadow: none; }
+    .btn.soft { background: var(--soft); color: var(--blue-dark); border-color: #C5E9F9; box-shadow: none; }
+    .btn.soft:hover { background: #D4F0FF; }
+    .full-btn { width: 100%; margin-top: 14px; height: 52px; border-radius: var(--radius); font-size: 15px; }
+
+    /* ─── INPUTS ─── */
+    .input {
+      width: 100%; height: 52px; border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm); padding: 0 16px;
+      color: var(--text); background: white; font-size: 14px;
+      transition: var(--transition);
+    }
+    .input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(77,191,239,.15); }
+    .input-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 8px; letter-spacing: .02em; text-transform: uppercase; }
+
+    /* ─── BADGES / CHIPS ─── */
+    .badge {
+      font-size: 11px; font-weight: 700; border-radius: 999px;
+      padding: 5px 10px; white-space: nowrap; letter-spacing: .01em;
+      background: #EEF4F8; color: var(--muted);
+    }
+    .badge.low { background: var(--green-soft); color: #0B9966; }
+    .badge.balanced { background: var(--soft); color: var(--blue-dark); }
+    .badge.medium { background: var(--amber-soft); color: #C07200; }
+    .badge.over { background: var(--red-soft); color: #C8233D; }
+    .chip {
+      font-size: 11px; font-weight: 600; border-radius: 999px;
+      padding: 4px 10px; background: var(--page-2); color: var(--muted);
+      border: 1px solid var(--line-2);
+    }
+
+    /* ═══════════════════════════════════════════
+       01 LOGIN
+    ═══════════════════════════════════════════ */
+    .auth-screen {
+      align-items: center; justify-content: center; min-height: 100vh;
+      background: linear-gradient(150deg, #E0F5FF 0%, #F5FCFF 40%, #EAF8FF 100%);
+      position: relative; overflow: hidden;
+    }
+    .auth-screen::before {
+      content: ''; position: absolute;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(77,191,239,.18) 0%, transparent 70%);
+      top: -200px; right: -200px; pointer-events: none;
+    }
+    .auth-screen::after {
+      content: ''; position: absolute;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(77,191,239,.12) 0%, transparent 70%);
+      bottom: -150px; left: -100px; pointer-events: none;
+    }
+    .login-card {
+      width: 480px; max-width: calc(100vw - 48px);
+      background: rgba(255,255,255,.95);
+      border: 1px solid rgba(77,191,239,.2);
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,.6) inset;
+      border-radius: var(--radius-xl);
+      padding: 44px; position: relative; z-index: 1;
+      backdrop-filter: blur(16px);
+    }
+    .login-card h1 {
+      font-family: 'Sora', sans-serif; font-size: 34px; line-height: 1.15;
+      margin: 32px 0 12px; letter-spacing: -.05em; color: var(--text);
+    }
+    .login-card h1 em { font-style: normal; color: var(--blue-dark); }
+    .login-card .sub { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 30px; }
+
+    /* ═══════════════════════════════════════════
+       02 CHOOSE PROJECT
+    ═══════════════════════════════════════════ */
+    .choose { display: grid; grid-template-columns: 1fr 520px; min-height: 100vh; width: 100%; }
+    .choose-left {
+      padding: 64px;
+      background: linear-gradient(145deg, #1A8DC8 0%, #3BBAEA 40%, #7DD6F5 100%);
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .choose-left::before {
+      content: ''; position: absolute; border-radius: 50%;
+      width: 480px; height: 480px; background: rgba(255,255,255,.08);
+      left: -160px; bottom: -160px;
+    }
+    .choose-left::after {
+      content: ''; position: absolute; border-radius: 50%;
+      width: 280px; height: 280px; background: rgba(255,255,255,.10);
+      right: 60px; top: 60px;
+    }
+    /* Decorative dots grid */
+    .choose-left .dots {
+      position: absolute; bottom: 40px; right: 40px; z-index: 0;
+      display: grid; grid-template-columns: repeat(6,10px); gap: 8px; opacity: .3;
+    }
+    .choose-left .dots span { width: 4px; height: 4px; border-radius: 50%; background: white; display: block; }
+    .choose-left .brand { color: white; position: relative; z-index: 1; }
+    .choose-left .brand-mark { background: rgba(255,255,255,.22); box-shadow: none; backdrop-filter: blur(10px); }
+    .choose-left h1 {
+      font-family: 'Sora', sans-serif; font-size: 50px; line-height: 1.06;
+      letter-spacing: -.06em; color: white; margin: 72px 0 18px;
+      max-width: 560px; position: relative; z-index: 1;
+    }
+    .choose-left p {
+      font-size: 16px; line-height: 1.82; color: rgba(255,255,255,.88);
+      max-width: 540px; position: relative; z-index: 1;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; position: relative; z-index: 1; }
+    .pill {
+      border: 1px solid rgba(255,255,255,.5); color: white;
+      background: rgba(255,255,255,.14); border-radius: 999px;
+      padding: 10px 16px; font-weight: 600; font-size: 13px;
+      backdrop-filter: blur(8px);
+    }
+    .choose-right {
+      display: flex; align-items: center; justify-content: center;
+      padding: 48px; background: var(--page-2); border-left: 1px solid var(--line);
+    }
+    .project-panel { width: 100%; max-width: 420px; }
+    .eyebrow { font-size: 11px; font-weight: 800; color: var(--blue-dark); text-transform: uppercase; letter-spacing: .1em; }
+    .project-panel h2 { font-family: 'Sora', sans-serif; font-size: 32px; letter-spacing: -.05em; margin: 8px 0 4px; }
+    .project-panel .sub { color: var(--muted); margin: 0 0 24px; font-size: 13.5px; }
+    .project-card {
+      background: white; border: 1.5px solid var(--line-2);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 12px;
+      box-shadow: var(--shadow-xs); transition: var(--transition);
+      cursor: pointer;
+    }
+    .project-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .project-card.selected { border-color: var(--blue); box-shadow: 0 8px 24px rgba(77,191,239,.16), inset 0 0 0 1px rgba(77,191,239,.08); }
+    .project-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .project-title { font-weight: 700; font-size: 15px; font-family: 'Sora', sans-serif; letter-spacing: -.02em; }
+    .due { font-size: 11px; color: var(--muted); background: var(--page); border-radius: 999px; padding: 5px 10px; font-weight: 700; white-space: nowrap; border: 1px solid var(--line-2); }
+    .mini-progress { height: 6px; border-radius: 999px; background: var(--page); overflow: hidden; margin: 14px 0 6px; }
+    .mini-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), #8CE2FF); }
+    .mini-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    /* ═══════════════════════════════════════════
+       APP SHELL
+    ═══════════════════════════════════════════ */
+    .app-shell {
+      display: grid; grid-template-columns: var(--sidebar-w) 1fr;
+      background: var(--page); min-height: 100vh; width: 100%;
+    }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      background: white; border-right: 1px solid var(--line);
+      padding: 24px 18px; display: flex; flex-direction: column; gap: 20px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .tagline { font-size: 11.5px; color: var(--muted-2); margin-top: -12px; margin-left: 48px; font-weight: 500; }
+    .current-project {
+      background: linear-gradient(145deg, #E5F6FF, #F6FCFF);
+      border: 1px solid #C8E9F8; border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: 0 4px 14px rgba(77,191,239,.1);
+    }
+    .current-project .label { font-size: 10px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
+    .current-project strong { display: block; margin: 7px 0 5px; font-size: 13px; line-height: 1.35; font-family: 'Sora', sans-serif; letter-spacing: -.02em; }
+    .current-project small { color: var(--muted); line-height: 1.5; display: block; font-size: 11.5px; }
+
+    /* Progress ring in sidebar */
+    .proj-ring { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .ring-mini {
+      width: 36px; height: 36px; flex: 0 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0 58%, #DDF0FA 58% 100%);
+      display: grid; place-items: center;
+    }
+    .ring-mini::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: #ECF8FF; display: block; }
+    .ring-mini-text { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    .nav { display: grid; gap: 3px; }
+    .nav button {
+      height: 44px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 12px; color: var(--muted);
+      font-weight: 600; font-size: 13.5px; text-align: left;
+      transition: var(--transition); letter-spacing: -.01em;
+    }
+    .nav button:hover { background: var(--page); color: var(--text-2); }
+    .nav button.active { background: var(--soft); color: var(--blue-dark); }
+    .nav-icon {
+      width: 28px; height: 28px; border-radius: 9px;
+      display: grid; place-items: center; font-size: 14px;
+      background: var(--page); flex: 0 0 auto;
+      transition: var(--transition);
+    }
+    .nav button.active .nav-icon { background: rgba(77,191,239,.18); }
+    .nav button.active .nav-icon svg { color: var(--blue-dark); }
+    .nav-label { flex: 1; }
+    .switch { margin-top: auto; width: 100%; }
+
+    /* ─── MAIN ─── */
+    .main { padding: 26px 32px 60px; min-width: 0; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; margin-bottom: 24px; padding-bottom: 0;
+    }
+    .title-block h1 {
+      font-family: 'Sora', sans-serif; font-size: 26px;
+      letter-spacing: -.05em; margin: 0 0 3px; color: var(--text);
+    }
+    .title-block p { margin: 0; color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .search {
+      width: 280px; height: 42px; background: white;
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      display: flex; align-items: center; gap: 10px; padding: 0 14px;
+      color: var(--muted-2); box-shadow: var(--shadow-xs); font-size: 13px;
+      cursor: text; transition: var(--transition);
+    }
+    .search:hover { border-color: #BCDDF0; }
+    .search::placeholder { color: var(--muted-2); }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: var(--radius-sm);
+      background: white; border: 1px solid var(--line);
+      display: grid; place-items: center; box-shadow: var(--shadow-xs);
+      transition: var(--transition); color: var(--muted); font-size: 16px;
+    }
+    .icon-btn:hover { background: var(--soft); border-color: var(--blue); color: var(--blue-dark); }
+
+    /* ─── CARDS ─── */
+    .card {
+      background: white; border: 1px solid var(--line-2);
+      border-radius: var(--radius-lg); padding: 22px;
+      box-shadow: var(--shadow-sm); min-width: 0; position: relative;
+    }
+    .card-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .card h3 { font-family: 'Sora', sans-serif; font-size: 16px; margin: 0; letter-spacing: -.03em; }
+    .card .hint { font-size: 11.5px; color: var(--muted-2); margin-top: 3px; }
+
+    /* ─── DASHBOARD GRID ─── */
+    .grid { display: grid; gap: 18px; }
+    .dashboard-grid { grid-template-columns: 1.2fr .8fr; }
+
+    /* ─── PROGRESS CARD ─── */
+    .progress-card { display: grid; grid-template-columns: 1fr 160px; gap: 20px; align-items: center; }
+    .big-percent {
+      font-family: 'Sora', sans-serif; font-size: 56px; font-weight: 800;
+      letter-spacing: -.08em; margin: 4px 0 0; color: var(--text);
+      line-height: 1;
+    }
+    .up { color: var(--green); font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+    .progress-bar { height: 10px; border-radius: 999px; background: #EAF4FA; overflow: hidden; margin: 18px 0 16px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #5ECBF5, #9EEAFF); border-radius: 999px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .stat {
+      background: var(--page); border-radius: var(--radius-sm);
+      padding: 11px 12px; border: 1px solid var(--line-2);
+    }
+    .stat strong { display: block; font-size: 17px; font-family: 'Sora', sans-serif; letter-spacing: -.03em; }
+    .stat span { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; display: block; }
+
+    /* Circle progress */
+    .circle {
+      width: 148px; height: 148px; border-radius: 50%;
+      background: conic-gradient(var(--blue) 0 58%, #E0F2FA 58% 100%);
+      display: grid; place-items: center; position: relative; margin: auto;
+      box-shadow: 0 4px 20px rgba(77,191,239,.2);
+    }
+    .circle::after {
+      content: ''; position: absolute;
+      width: 104px; height: 104px; border-radius: 50%; background: white;
+    }
+    .circle strong { position: relative; z-index: 1; font-size: 24px; font-family: 'Sora', sans-serif; letter-spacing: -.04em; }
+
+    /* ─── DEADLINE LIST ─── */
+    .deadline-list { display: grid; gap: 10px; }
+    .deadline-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--page); border-radius: var(--radius-sm);
+      padding: 12px; border: 1px solid var(--line-2);
+      transition: var(--transition);
+    }
+    .deadline-item:hover { background: var(--soft); border-color: #C5E9F9; }
+    .date-box {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-2), #EAF8FF);
+      display: grid; place-items: center; font-weight: 800;
+      color: var(--blue-dark); font-size: 11px; line-height: 1.3;
+      text-align: center; flex: 0 0 auto; border: 1px solid #C8E9F8;
+    }
+    .deadline-item strong { font-size: 13.5px; font-weight: 700; display: block; }
+    .deadline-item span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
+    /* ─── AI CARD ─── */
+    .ai-card {
+      background: linear-gradient(135deg, #D6F2FF 0%, #EDF9FF 55%, #F5FBFF 100%);
+      border-color: #AEDFFA; position: relative; overflow: hidden;
+    }
+    .ai-card::before {
+      content: ''; position: absolute; right: -30px; top: -30px;
+      width: 160px; height: 160px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(77,191,239,.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .ai-card .ai-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(77,191,239,.18); color: var(--blue-dark);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800;
+      margin-bottom: 12px; border: 1px solid rgba(77,191,239,.3);
+    }
+    .ai-card p { font-size: 14.5px; line-height: 1.75; margin: 0 0 16px; max-width: 680px; color: var(--text-2); }
+    .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(40,192,138,.18); }
+
+    /* ─── WORKLOAD ─── */
+    .workload-row {
+      display: grid; grid-template-columns: 1.5fr 1fr auto;
+      gap: 12px; align-items: center; padding: 12px 14px;
+      border-radius: var(--radius-sm); background: var(--page);
+      margin-bottom: 10px; border: 1px solid var(--line-2);
+      transition: var(--transition);
+    }
+    .workload-row:last-child { margin-bottom: 0; }
+    .workload-row:hover { background: var(--soft); border-color: #C5E9F9; }
+    .workload-row strong { display: block; font-size: 13.5px; font-weight: 700; }
+    .role { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .bar { height: 7px; background: #E2F0F8; border-radius: 999px; overflow: hidden; }
+    .bar span { height: 100%; display: block; border-radius: 999px; background: linear-gradient(90deg, var(--blue), #8CDEFF); transition: width .5s ease; }
+
+    /* ─── ACTIVITY ─── */
+    .activity { display: grid; gap: 14px; }
+    .activity-item { display: flex; gap: 12px; align-items: flex-start; }
+    .dot-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 3px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); flex: 0 0 auto; box-shadow: 0 0 0 4px rgba(77,191,239,.16); }
+    .activity-item p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.58; }
+
+    /* ─── QUICK GRID ─── */
+    .quick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+    .quick {
+      background: white; border: 1.5px solid var(--line-2);
+      border-radius: var(--radius); padding: 18px; text-align: left;
+      box-shadow: var(--shadow-xs); transition: var(--transition);
+      min-height: 120px;
+    }
+    .quick:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #C2E5F6; }
+    .quick-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--soft); display: grid; place-items: center;
+      margin-bottom: 14px; color: var(--blue-dark); font-weight: 800;
+      font-size: 13px; font-family: 'Sora', sans-serif;
+      border: 1px solid #C5E9F9;
+    }
+    .quick strong { display: block; font-size: 14px; margin-bottom: 4px; font-family: 'Sora', sans-serif; letter-spacing: -.02em; }
+    .quick span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ─── TABLE ─── */
+    .table-card { padding: 0; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line-2); font-size: 13px; vertical-align: middle; }
+    th { background: var(--page); color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: var(--page); }
+    td strong { font-size: 13px; font-weight: 600; }
+
+    /* ─── CONTROLS / SEGMENTED ─── */
+    .controls { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; align-items: center; }
+    .control-left, .control-right { display: flex; gap: 10px; align-items: center; }
+    .segmented {
+      display: flex; background: white;
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 3px; height: 42px; box-shadow: var(--shadow-xs);
+    }
+    .segmented button { border-radius: 10px; padding: 0 14px; background: transparent; color: var(--muted); font-weight: 600; font-size: 13px; transition: var(--transition); }
+    .segmented button.active { background: var(--blue); color: white; box-shadow: 0 2px 8px rgba(77,191,239,.3); }
+
+    /* ─── PERCENT CELL ─── */
+    .percent-cell { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .small-bar { width: 72px; height: 6px; background: #E2F0F8; border-radius: 999px; overflow: hidden; }
+    .small-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), #9EE8FF); border-radius: 999px; }
+
+    /* ─── KANBAN ─── */
+    .kanban { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+    .kanban-col { background: var(--page); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 14px; min-height: 600px; }
+    .kanban-head { display: flex; justify-content: space-between; align-items: center; margin: 2px 2px 14px; }
+    .kanban-head strong { font-size: 13.5px; font-family: 'Sora', sans-serif; letter-spacing: -.02em; }
+    .count { font-size: 11px; background: white; border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 8px; color: var(--muted); font-weight: 800; }
+    .task-card {
+      background: white; border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px;
+      box-shadow: var(--shadow-xs); transition: var(--transition);
+    }
+    .task-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .task-card strong { display: block; font-size: 13px; margin-bottom: 8px; font-weight: 600; line-height: 1.4; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+    /* ─── CHAT ─── */
+    .chat-layout { display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
+    .chat-card { padding: 0; overflow: hidden; }
+    .chat-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px; border-bottom: 1px solid var(--line-2);
+      background: white;
+    }
+    .channel strong { font-family: 'Sora', sans-serif; font-size: 16px; letter-spacing: -.02em; }
+    .channel span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .ai-listening {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--soft); color: var(--blue-dark);
+      font-size: 11.5px; font-weight: 700; border-radius: 999px;
+      padding: 7px 12px; border: 1px solid #C5E9F9;
+    }
+    .pulse {
+      width: 7px; height: 7px; background: var(--green);
+      border-radius: 50%; box-shadow: 0 0 0 3px rgba(40,192,138,.18);
+      animation: pulseAnim 2s infinite;
+    }
+    @keyframes pulseAnim {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(40,192,138,.18); }
+      50% { box-shadow: 0 0 0 6px rgba(40,192,138,.08); }
+    }
+    .messages {
+      padding: 20px; display: grid; gap: 14px; min-height: 540px;
+      align-content: start; background: linear-gradient(#fff, #F8FDFF);
+    }
+    .msg { display: flex; gap: 10px; max-width: 720px; }
+    .msg.mine { margin-left: auto; flex-direction: row-reverse; }
+    .msg.mine .bubble { background: var(--soft); border-color: #C5E9F9; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--blue-2); color: var(--blue-dark);
+      font-weight: 800; font-size: 12px; display: grid; place-items: center;
+      flex: 0 0 auto; font-family: 'Sora', sans-serif;
+    }
+    .bubble {
+      background: var(--page); border: 1px solid var(--line-2);
+      border-radius: 16px; padding: 11px 14px;
+    }
+    .bubble .name { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; letter-spacing: .01em; }
+    .bubble p { margin: 0; line-height: 1.6; font-size: 13px; }
+    .ai-msg { max-width: 840px; }
+    .ai-msg .avatar { background: linear-gradient(135deg, #5ECBF5, #0BA5E9); color: white; font-size: 11px; }
+    .ai-msg .bubble { background: linear-gradient(135deg, #EAF9FF, #F8FDFF); border-color: #C0ECFF; box-shadow: var(--shadow-xs); }
+    .action-list { display: grid; gap: 8px; margin: 10px 0; }
+    .action-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; background: white; border: 1px solid var(--line-2);
+      border-radius: 12px; padding: 9px 12px;
+    }
+    .action-item strong { font-size: 12.5px; font-weight: 600; }
+    .action-item span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .chat-input {
+      border-top: 1px solid var(--line-2); padding: 14px 16px;
+      display: flex; gap: 8px; background: white; align-items: center;
+    }
+    .chat-input input {
+      flex: 1; border: 1px solid var(--line); height: 40px;
+      border-radius: var(--radius-sm); padding: 0 14px; outline: none;
+      font-size: 13.5px; background: var(--page);
+      transition: var(--transition);
+    }
+    .chat-input input:focus { border-color: var(--blue); background: white; }
+
+    /* ─── SIDE PANEL ─── */
+    .side-panel { display: grid; gap: 14px; align-content: start; }
+    .mini-card { background: white; border: 1px solid var(--line-2); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-xs); }
+    .mini-card h4 { margin: 0 0 10px; font-size: 13.5px; font-family: 'Sora', sans-serif; letter-spacing: -.02em; }
+    .side-list { display: grid; gap: 8px; }
+    .side-list div { font-size: 12px; color: var(--muted); line-height: 1.55; background: var(--page); border-radius: 10px; padding: 10px 12px; border: 1px solid var(--line-2); }
+
+    /* ─── SUMMARY ─── */
+    .summary-layout { display: grid; grid-template-columns: 280px 1fr; gap: 18px; }
+    .meeting-list { display: grid; gap: 8px; }
+    .meeting-list button {
+      text-align: left; background: var(--page); border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm); padding: 12px 14px; color: var(--muted);
+      font-weight: 600; font-size: 13px; transition: var(--transition);
+    }
+    .meeting-list button:hover { background: var(--soft); color: var(--blue-dark); }
+    .meeting-list button.active { background: var(--soft); border-color: #C5E9F9; color: var(--blue-dark); }
+    .summary-card h2 { font-family: 'Sora', sans-serif; font-size: 26px; margin: 8px 0 4px; letter-spacing: -.04em; }
+    .meta { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .summary-section { margin: 20px 0; }
+    .summary-section h3 { font-size: 14px; font-weight: 700; margin: 0 0 10px; font-family: 'Sora', sans-serif; letter-spacing: -.02em; color: var(--text); }
+    .summary-section p, .summary-section li { font-size: 13.5px; line-height: 1.78; color: var(--text-2); }
+    .summary-section ul { padding-left: 18px; margin: 0; }
+    .summary-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+    /* ─── FILES ─── */
+    .files-layout { display: grid; grid-template-columns: 230px 1fr; gap: 18px; }
+    .category button {
+      display: block; width: 100%; text-align: left; height: 42px;
+      background: transparent; border-radius: var(--radius-sm); color: var(--muted);
+      font-weight: 600; padding: 0 12px; font-size: 13.5px; transition: var(--transition);
+    }
+    .category button:hover, .category button.active { background: var(--soft); color: var(--blue-dark); }
+    .file-row { cursor: pointer; }
+    .integration-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .integration { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--page); border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 11px; }
+
+    /* ─── TEAM / MEMBERS ─── */
+    .member-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+    .member-card {
+      background: white; border: 1px solid var(--line-2);
+      border-radius: var(--radius-lg); padding: 20px;
+      box-shadow: var(--shadow-xs); transition: var(--transition);
+    }
+    .member-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .member-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .member-id { display: flex; align-items: center; gap: 12px; }
+    .member-avatar {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--blue-2), #F4FCFF);
+      display: grid; place-items: center; font-weight: 800;
+      font-size: 14px; color: var(--blue-dark); flex: 0 0 auto;
+      font-family: 'Sora', sans-serif; border: 1.5px solid #C8E9F8;
+      overflow: hidden;
+    }
+    .member-avatar img, .member-avatar svg { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+    .workload-avatar img, .workload-avatar svg { width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
+    .mini-avatar img, .mini-avatar svg { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+    .avatar-photo { width: 100%; height: 100%; border-radius: inherit; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .large-avatar { overflow: hidden; }
+    .large-avatar img, .large-avatar svg { width: 100%; height: 100%; object-fit: cover; }
+    .member-id strong { display: block; font-size: 15px; font-family: 'Sora', sans-serif; letter-spacing: -.02em; }
+    .member-id span { font-size: 11.5px; color: var(--muted); }
+    .member-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .detail-box { background: var(--page); border-radius: var(--radius-sm); padding: 11px; border: 1px solid var(--line-2); }
+    .detail-box span { font-size: 10px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+    .detail-box p { margin: 5px 0 0; font-size: 13px; line-height: 1.4; font-weight: 600; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+
+    /* ─── PROFILE ─── */
+    .profile-grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+    .profile-main { text-align: center; }
+    .large-avatar {
+      width: 96px; height: 96px; border-radius: 30px;
+      background: linear-gradient(135deg, #5ECBF5, #9EEAFF);
+      display: grid; place-items: center; color: white;
+      font-size: 30px; font-weight: 800; margin: 4px auto 16px;
+      box-shadow: 0 14px 36px rgba(77,191,239,.32);
+      font-family: 'Sora', sans-serif;
+    }
+    .profile-main h2 { margin: 0; font-size: 22px; letter-spacing: -.04em; font-family: 'Sora', sans-serif; }
+    .profile-main p { color: var(--muted); margin: 5px 0 12px; font-size: 13.5px; }
+    .profile-section { margin-bottom: 18px; }
+    .profile-section h3 { font-size: 14px; font-weight: 700; margin: 0 0 10px; font-family: 'Sora', sans-serif; letter-spacing: -.02em; }
+    .info-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+    .side-list div { border-left: 3px solid #C5E9F9; }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed; right: 28px; bottom: 28px;
+      background: var(--text); color: white; padding: 13px 18px;
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      font-weight: 600; font-size: 13.5px; z-index: 2000;
+      display: none; align-items: center; gap: 9px;
+      transform: translateY(12px); opacity: 0;
+      transition: transform .28s cubic-bezier(.34,1.56,.64,1), opacity .2s;
+    }
+    .toast.show { display: flex; transform: translateY(0); opacity: 1; }
+    .toast-icon { width: 22px; height: 22px; border-radius: 7px; background: var(--green); display: grid; place-items: center; font-size: 12px; flex: 0 0 auto; }
+
+    /* ─── MODAL ─── */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(10,36,56,.32);
+      backdrop-filter: blur(10px); z-index: 1500;
+      display: none; align-items: center; justify-content: center; padding: 40px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      width: 780px; max-height: calc(100vh - 80px); overflow-y: auto;
+      background: white; border-radius: var(--radius-xl); padding: 28px;
+      border: 1px solid var(--line); box-shadow: 0 40px 100px rgba(10,36,56,.28);
+    }
+    .modal.small { width: 640px; }
+    .modal-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 22px; }
+    .modal h2 { margin: 0; font-size: 24px; letter-spacing: -.04em; font-family: 'Sora', sans-serif; }
+    .modal p.subtext { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+    .close {
+      background: var(--page); width: 38px; height: 38px; border-radius: 11px;
+      color: var(--muted); font-weight: 700; font-size: 18px; flex: 0 0 auto;
+      display: grid; place-items: center; transition: var(--transition);
+    }
+    .close:hover { background: var(--red-soft); color: var(--red); }
+    .suggestions { display: grid; gap: 12px; }
+    .suggestion {
+      border: 1.5px solid var(--line-2); background: var(--page);
+      border-radius: var(--radius); padding: 16px;
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start;
+      transition: var(--transition);
+    }
+    .suggestion:hover { border-color: #C5E9F9; background: var(--soft); }
+    .suggestion h3 { font-size: 14.5px; margin: 0 0 6px; font-weight: 700; line-height: 1.4; }
+    .suggestion p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 0; }
+    .confidence { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 6px 10px; background: var(--soft); color: var(--blue-dark); white-space: nowrap; border: 1px solid #C5E9F9; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+    .prompt-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin: 14px 0; }
+    .prompt-grid button {
+      background: var(--page); border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm); padding: 12px 14px; text-align: left;
+      color: var(--muted); font-weight: 600; font-size: 13px; line-height: 1.4;
+      transition: var(--transition);
+    }
+    .prompt-grid button:hover { background: var(--soft); border-color: #C5E9F9; color: var(--blue-dark); }
+    .ai-answer {
+      background: linear-gradient(135deg, #EAF9FF, #F8FDFF);
+      border: 1px solid #BFEFFF; border-radius: var(--radius);
+      padding: 16px; line-height: 1.72; color: var(--text-2);
+      margin-top: 14px; font-size: 13.5px;
+    }
+
+    /* ─── FRAME TITLE ─── */
+    .frame-title {
+      position: fixed; left: 16px; bottom: 16px;
+      background: rgba(255,255,255,.88); border: 1px solid var(--line);
+      border-radius: 999px; padding: 7px 13px; font-size: 10.5px;
+      font-weight: 700; color: var(--muted); z-index: 1000;
+      backdrop-filter: blur(12px); letter-spacing: .02em;
+    }
+
+    .hidden { display: none !important; }
+    .app-page { animation: fadeIn .22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* ─── NOTIFICATION DOT ─── */
+    .notif-btn { position: relative; }
+    .notif-dot {
+      position: absolute; top: 9px; right: 9px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--red); border: 2px solid white;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-grid, .chat-layout, .summary-layout, .files-layout, .profile-grid, .member-grid { grid-template-columns: 1fr; }
+      .app-shell { grid-template-columns: 220px 1fr; }
+      .search { display: none; }
+      .quick-grid, .kanban { grid-template-columns: repeat(2,1fr); }
+    }
+  
+    /* ─── VISUAL COORDINATION UPGRADE ─── */
+    .visual-card { overflow: hidden; }
+    .phase-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .phase-item {
+      background: var(--page); border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm); padding: 12px;
+      min-height: 120px; position: relative; transition: var(--transition);
+    }
+    .phase-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .phase-icon { width: 36px; height: 36px; border-radius: 13px; display: grid; place-items: center; background: white; border: 1px solid var(--line-2); font-size: 18px; margin-bottom: 9px; }
+    .phase-name { font-family: 'Sora', sans-serif; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+    .phase-status { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .phase-mini { height: 6px; border-radius: 999px; background: #E2F0F8; overflow: hidden; margin-top: 10px; }
+    .phase-mini span { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+    .phase-item.done .phase-mini span { background: var(--green); }
+    .phase-item.risk .phase-mini span { background: var(--red); }
+    .phase-item.warn .phase-mini span { background: var(--amber); }
+    .phase-item.done .phase-status { color: #0B9966; }
+    .phase-item.risk .phase-status { color: #C8233D; }
+    .phase-item.warn .phase-status { color: #C07200; }
+
+    .pipeline-card { background: linear-gradient(135deg,#FFFFFF,#F3FBFF); }
+    .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .pipe-step { position: relative; background: var(--page); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 12px; text-align: center; transition: var(--transition); }
+    .pipe-step::after { content: '→'; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: var(--muted-2); font-weight: 800; }
+    .pipe-step:last-child::after { display: none; }
+    .pipe-icon { font-size: 21px; display:block; margin-bottom: 5px; }
+    .pipe-label { font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 700; }
+    .pipe-step.done { background: var(--soft); border-color: #BDEBFF; color: var(--blue-dark); box-shadow: 0 5px 16px rgba(77,191,239,.12); }
+    .pipe-step.done .pipe-label::after { content:' ✓'; color: var(--green); }
+
+    .workload-map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .workload-person { background: var(--page); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 13px; text-align: center; position: relative; transition: var(--transition); }
+    .workload-person:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .workload-avatar { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 17px; display: grid; place-items: center; font-family: 'Sora', sans-serif; font-weight: 800; color: var(--blue-dark); background: white; border: 2px solid var(--line); }
+    .workload-person.low .workload-avatar { border-color: var(--green); background: var(--green-soft); color: #0B9966; }
+    .workload-person.balanced .workload-avatar { border-color: var(--blue); background: var(--soft); }
+    .workload-person.medium .workload-avatar { border-color: var(--amber); background: var(--amber-soft); color:#C07200; }
+    .workload-person.over .workload-avatar { border-color: var(--red); background: var(--red-soft); color:#C8233D; }
+    .workload-name { font-size: 11px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .workload-count { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1; }
+    .workload-label { margin-top: 5px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .support-note { display: flex; align-items: center; gap: 9px; background: #FFF8E8; border: 1px solid #FFE2A8; border-radius: var(--radius-sm); padding: 10px 12px; color: #8A5A00; font-size: 12.5px; font-weight: 700; }
+
+    .ai-visual-summary { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 14px 0 16px; }
+    .ai-person-pill { background: white; border: 1px solid rgba(77,191,239,.35); border-radius: var(--radius); padding: 12px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-xs); }
+    .ai-arrow { color: var(--blue-dark); font-weight: 900; font-size: 22px; }
+    .mini-avatar { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 800; background: var(--soft); color: var(--blue-dark); }
+    .mini-avatar.over { background: var(--red-soft); color: #C8233D; }
+    .mini-avatar.low { background: var(--green-soft); color: #0B9966; }
+    .ai-pill-main { font-size: 12px; font-weight: 800; }
+    .ai-pill-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .task-title-with-icon { display:flex; align-items:center; gap:10px; }
+    .task-type-icon { width: 30px; height: 30px; display:grid; place-items:center; border-radius: 11px; background: var(--soft); border:1px solid #C5E9F9; flex:0 0 auto; }
+    .status-clickable { cursor: pointer; user-select:none; }
+    .status-clickable:hover { box-shadow: 0 0 0 3px rgba(77,191,239,.18); }
+    .support-badge { background: #FFF4E0; color: #9C6300; border-color: #FFD993; }
+    .tiny-action { height: 30px; padding: 0 10px; border-radius: 10px; font-size: 11.5px; box-shadow: none; }
+
+    .ai-flow-grid { display: grid; grid-template-columns: .9fr 1.2fr .9fr; gap: 14px; }
+    .flow-panel { border: 1px solid var(--line-2); background: var(--page); border-radius: var(--radius); padding: 16px; }
+    .flow-panel h3 { font-size: 13px; display:flex; align-items:center; gap:8px; margin-bottom: 12px; }
+    .flow-member { display:flex; align-items:center; justify-content:space-between; gap:10px; background:white; border:1px solid var(--line-2); border-radius: 14px; padding: 10px; margin-bottom: 8px; }
+    .flow-member-left { display:flex; align-items:center; gap:9px; min-width:0; }
+    .flow-member-name { font-weight:800; font-size:12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .flow-task-count { font-family:'Sora', sans-serif; font-weight:800; font-size:18px; }
+    .flow-action { background:white; border:1px solid var(--line-2); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .flow-action-title { display:flex; gap:8px; align-items:center; font-weight:800; font-size:12.8px; margin-bottom:8px; }
+    .reason-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .reason-chip { font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 5px 8px; color: var(--blue-dark); background: var(--soft); border:1px solid #C5E9F9; }
+
+    .task-modal-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    .field-label { font-size: 10px; color: var(--muted); text-transform:uppercase; letter-spacing:.08em; font-weight:800; margin-bottom: 6px; }
+    .select, .textarea { width:100%; border:1.5px solid var(--line); border-radius: var(--radius-sm); background:white; color:var(--text); padding: 11px 12px; font:inherit; font-size:13px; }
+    .textarea { min-height: 90px; resize: vertical; grid-column: 1 / -1; }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; background: var(--page); border:1px solid var(--line-2); border-radius: var(--radius-sm); padding:12px; grid-column:1 / -1; }
+    .toggle-row strong { font-size:13px; }
+    .toggle { width:44px; height:24px; border-radius:999px; background:#D7E7EF; position:relative; transition:var(--transition); }
+    .toggle::after { content:''; position:absolute; width:18px; height:18px; border-radius:50%; background:white; top:3px; left:3px; transition:var(--transition); box-shadow: var(--shadow-xs); }
+    .toggle.on { background: var(--amber); }
+    .toggle.on::after { transform: translateX(20px); }
+
+    @media (max-width: 1100px) {
+      .phase-track, .pipeline, .workload-map { grid-template-columns: repeat(2,1fr); }
+      .ai-flow-grid { grid-template-columns: 1fr; }
+      .pipe-step::after { display:none; }
+    }
+
+
+    /* ─── INITIALS-ONLY AVATARS: no profile photos ─── */
+    .initial-avatar {
+      display: inline-grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(135deg, #EAF9FF, #FFFFFF);
+      color: var(--blue-dark);
+      border: 1.5px solid rgba(77,191,239,.32);
+      font-family: 'Sora', sans-serif;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
+    }
+    .avatar > .initial-avatar,
+    .mini-avatar > .initial-avatar,
+    .member-avatar > .initial-avatar,
+    .workload-avatar > .initial-avatar,
+    .large-avatar > .initial-avatar {
+      width: 100%;
+      height: 100%;
+    }
+
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"><div class="toast-icon">✓</div><span></span></div>
+
+<!-- 01 Login -->
+<section id="login" class="screen auth-screen active" data-frame="01 Login">
+  <div class="login-card">
+    <div class="brand"><div class="brand-mark">T</div>Teamki</div>
+    <h1 class="display">AI-supported teamwork, <em>made clear.</em></h1>
+    <p class="sub">Organize team projects, track progress, and coordinate work fairly with Teamki AI.</p>
+    <div class="input-label">Your name</div>
+    <input class="input" value="Mina Park" aria-label="Enter your name" />
+    <button class="btn primary full-btn" onclick="go('choose')">Continue →</button>
+  </div>
+</section>
+
+<!-- 02 Choose Project -->
+<section id="choose" class="screen" data-frame="02 Choose Project">
+  <div class="choose">
+    <div class="choose-left">
+      <div class="brand"><div class="brand-mark">T</div>Teamki</div>
+      <h1>AI-supported teamwork, made clear.</h1>
+      <p>Teamki helps student teams organize group work, track progress, and distribute tasks fairly — without burning out the informal team leader.</p>
+      <div class="pills">
+        <div class="pill">⚖ Fair workload</div>
+        <div class="pill">✦ AI coordination</div>
+        <div class="pill">↗ Visible progress</div>
+        <div class="pill">◷ One shared timeline</div>
+      </div>
+      <div class="dots">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="choose-right">
+      <div class="project-panel">
+        <div class="eyebrow">Welcome back, Mina</div>
+        <h2 class="display">Open a project</h2>
+        <p class="sub">Choose a workspace that's already set up.</p>
+        <div class="project-card selected">
+          <div class="project-top"><div class="project-title">Interaction Design Final Project</div><div class="due">Due Mar 28</div></div>
+          <div class="mini-progress"><span style="width:58%"></span></div>
+          <div class="mini-row"><span>IXD 401 – Spring Studio</span><span>58%</span></div>
+        </div>
+        <div class="project-card">
+          <div class="project-top"><div class="project-title">Service Design Workshop</div><div class="due">Due Mar 18</div></div>
+          <div class="mini-progress"><span style="width:82%"></span></div>
+          <div class="mini-row"><span>Design sprint · 5 members</span><span>82%</span></div>
+        </div>
+        <div class="project-card">
+          <div class="project-top"><div class="project-title">Research Methods Paper</div><div class="due">Due Apr 22</div></div>
+          <div class="mini-progress"><span style="width:24%"></span></div>
+          <div class="mini-row"><span>Solo paper · peer feedback</span><span>24%</span></div>
+        </div>
+        <button class="btn primary full-btn" onclick="go('home')">Open Project →</button>
+        <button class="btn ghost full-btn">+ Create a new project</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- App -->
+<section id="app" class="screen" data-frame="03 Homepage / Dashboard">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">T</div>Teamki</div>
+      <div class="tagline">AI teamwork, clear.</div>
+      <div class="current-project">
+        <div class="label">Current project</div>
+        <strong>Interaction Design Final Project</strong>
+        <small>IXD 401 – Spring Studio</small>
+        <div class="proj-ring">
+          <div class="ring-mini"></div>
+          <div class="ring-mini-text">58% · 12 days left</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button data-page="home" class="active" onclick="page('home')">
+          <span class="nav-icon">⌂</span><span class="nav-label">Homepage</span>
+        </button>
+        <button data-page="tasksTable" onclick="page('tasksTable')">
+          <span class="nav-icon">✓</span><span class="nav-label">Tasks</span>
+        </button>
+        <button data-page="chat" onclick="page('chat')">
+          <span class="nav-icon">#</span><span class="nav-label">Chat</span>
+        </button>
+        <button data-page="files" onclick="page('files')">
+          <span class="nav-icon">□</span><span class="nav-label">Files</span>
+        </button>
+        <button data-page="team" onclick="page('team')">
+          <span class="nav-icon">◌</span><span class="nav-label">Team</span>
+        </button>
+        <button data-page="profile" onclick="page('profile')">
+          <span class="nav-icon">◎</span><span class="nav-label">Profile</span>
+        </button>
+      </nav>
+      <button class="btn soft switch" onclick="go('choose')">⇄ Switch project</button>
+    </aside>
+    <main class="main">
+      <header class="header">
+        <div class="title-block">
+          <h1 id="pageTitle">Interaction Design Final Project</h1>
+          <p id="pageSubtitle">IXD 401 – Spring Studio · 12 days until final review</p>
+        </div>
+        <div class="header-actions">
+          <input id="globalSearch" class="search" placeholder="Search tasks, files…" aria-label="Search tasks and files" />
+          <button class="icon-btn notif-btn" aria-label="Notifications" onclick="showNotifications()">
+            🔔<div class="notif-dot"></div>
+          </button>
+          <button class="btn primary" onclick="openAskModal()">✦ Ask Teamki AI</button>
+        </div>
+      </header>
+
+      <!-- 03 Homepage / Dashboard -->
+      <div id="homePage" class="app-page" data-frame="03 Homepage / Dashboard">
+        <div class="grid dashboard-grid">
+          <section class="card progress-card">
+            <div>
+              <div class="card-title">
+                <div><h3>Overall Progress</h3><div class="hint">Project health at a glance</div></div>
+                <div class="up" id="weekGain">↑ +12% this week</div>
+              </div>
+              <div class="big-percent" id="overallPercent">58%</div>
+              <div class="progress-bar"><div class="progress-fill" id="overallFill" style="width:58%"></div></div>
+              <div class="stats">
+                <div class="stat"><strong>4</strong><span>members</span></div>
+                <div class="stat"><strong>Mar 28</strong><span>due date</span></div>
+                <div class="stat"><strong>12</strong><span>days left</span></div>
+              </div>
+            </div>
+            <div class="circle" id="circleProgress"><strong>58%</strong></div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">
+              <div><h3>Upcoming Deadlines</h3><div class="hint">Next project checkpoints</div></div>
+            </div>
+            <div class="deadline-list">
+              <div class="deadline-item"><div class="date-box">Mar<br>28</div><div><strong>Final presentation review</strong><span>Professor review with final prototype, task flow, and presentation deck</span></div></div>
+              <div class="deadline-item"><div class="date-box">Mar<br>22</div><div><strong>Prototype freeze</strong><span>Lock dashboard, task board, chat, and meeting-summary flow</span></div></div>
+              <div class="deadline-item"><div class="date-box">Mar<br>26</div><div><strong>Rehearsal</strong><span>Run 12-minute presentation rehearsal with speaker roles</span></div></div>
+            </div>
+          </section>
+
+          <section class="card ai-card">
+            <div class="card-title">
+              <div>
+                <div class="ai-badge"><div class="ai-dot"></div>Teamki AI Insight</div>
+                <h3>Workload imbalance detected</h3>
+                <div class="hint">Supportive coordination nudge</div>
+              </div>
+            </div>
+            <p id="aiInsightText">Teamki AI noticed that workload may be uneven. Leo Martinez has 4 active tasks while Aisha Rahman has only 1. Would you like to rebalance tasks?</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn primary" onclick="openTaskModal()">Rebalance tasks</button>
+              <button class="btn ghost" onclick="dismissInsight()">Not now</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">
+              <div><h3>Team Workload</h3><div class="hint">Responsibility and pressure made visible</div></div>
+            </div>
+            <div id="workloadList"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">
+              <div><h3>Recent Activity</h3><div class="hint">What changed recently</div></div>
+            </div>
+            <div class="activity">
+              <div class="activity-item"><div class="dot-wrap"><div class="dot"></div></div><p>Daniel Cho uploaded "Interview Notes – Round 1" and tagged literature themes</p></div>
+              <div class="activity-item"><div class="dot-wrap"><div class="dot"></div></div><p>Mina Park moved Dashboard UI and AI Coordination Modal to In Progress</p></div>
+              <div class="activity-item"><div class="dot-wrap"><div class="dot"></div></div><p>Aisha Rahman finished bibliography cleanup and normalized APA formatting</p></div>
+              <div class="activity-item"><div class="dot-wrap"><div class="dot"></div></div><p>Leo Martinez flagged Final Presentation Script as needing clearer scope</p></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">
+              <div><h3>Project Clarity</h3><div class="hint">After AI coordination</div></div>
+            </div>
+            <div class="activity">
+              <div class="activity-item"><div class="dot-wrap"><div class="dot"></div></div><p>Decisions are saved as meeting records.</p></div>
+              <div class="activity-item"><div class="dot-wrap"><div class="dot"></div></div><p>Action items can be added directly to Tasks.</p></div>
+              <div class="activity-item"><div class="dot-wrap"><div class="dot"></div></div><p>Workload is visible without blaming anyone.</p></div>
+            </div>
+          </section>
+        </div>
+
+        <div style="height:18px"></div>
+        <div class="quick-grid">
+          <button class="quick" onclick="openTaskModal()"><div class="quick-icon">AI</div><strong>Generate Task Plan</strong><span>Let Teamki suggest a fairer split.</span></button>
+          <button class="quick" onclick="page('chat')"><div class="quick-icon">#</div><strong>Open Chat</strong><span>Discuss next steps in one place.</span></button>
+          <button class="quick" onclick="page('summary')"><div class="quick-icon">∑</div><strong>Meeting Summary</strong><span>Turn messy notes into decisions.</span></button>
+          <button class="quick" onclick="page('home')"><div class="quick-icon">↗</div><strong>View Progress</strong><span>Check health, deadlines, and workload.</span></button>
+        </div>
+      </div>
+
+      <!-- 05 Tasks Table -->
+      <div id="tasksTablePage" class="app-page hidden" data-frame="05 Tasks Table">
+        <div class="controls">
+          <div class="control-left">
+            <div class="segmented"><button class="active" onclick="page('tasksTable')">Table</button><button onclick="page('tasksKanban')">Kanban</button></div>
+            <button class="btn" onclick="sortTasks()">Sort</button>
+          </div>
+          <div class="control-right">
+            <button class="btn" onclick="addTask()">+ Add task</button>
+            <button class="btn primary" onclick="openTaskModal()">✦ Coordinate with AI</button>
+          </div>
+        </div>
+        <div class="card table-card">
+          <table>
+            <thead><tr><th>Task</th><th>Owner</th><th>Deadline</th><th>Status</th><th>Priority</th><th>Progress</th></tr></thead>
+            <tbody id="taskTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 06 Tasks Kanban -->
+      <div id="tasksKanbanPage" class="app-page hidden" data-frame="06 Tasks Kanban">
+        <div class="controls">
+          <div class="control-left">
+            <div class="segmented"><button onclick="page('tasksTable')">Table</button><button class="active" onclick="page('tasksKanban')">Kanban</button></div>
+            <button class="btn" onclick="sortTasks()">Sort</button>
+          </div>
+          <div class="control-right">
+            <button class="btn" onclick="addTask()">+ Add task</button>
+            <button class="btn primary" onclick="openTaskModal()">✦ Coordinate with AI</button>
+          </div>
+        </div>
+        <div class="kanban" id="kanbanBoard"></div>
+      </div>
+
+      <!-- 07 Chat -->
+      <div id="chatPage" class="app-page hidden" data-frame="07 Chat">
+        <div class="chat-layout">
+          <section class="card chat-card">
+            <div class="chat-head">
+              <div class="channel"><strong>#interaction-design-final</strong><span>4 members · Teamki AI on</span></div>
+              <div class="ai-listening"><span class="pulse"></span>AI listening</div>
+            </div>
+            <div class="messages" id="messages">
+              <div class="msg"><div class="avatar">MP</div><div class="bubble"><div class="name">Mina Park</div><p>I can finish the dashboard and task-board prototype screens tonight.</p></div></div>
+              <div class="msg"><div class="avatar">AR</div><div class="bubble"><div class="name">Aisha Rahman</div><p>I can clean the interview notes and organize them by theme.</p></div></div>
+              <div class="msg"><div class="avatar">DC</div><div class="bubble"><div class="name">Daniel Cho</div><p>Can someone connect our findings to CSCW and collaboration-script literature?</p></div></div>
+              <div class="msg"><div class="avatar">LM</div><div class="bubble"><div class="name">Leo Martinez</div><p>I'm confused about whether I should prepare the testing results, presentation script, or both.</p></div></div>
+              <div class="msg ai-msg"><div class="avatar">AI</div><div class="bubble">
+                <div class="name">Teamki AI</div>
+                <p>I found 3 possible action items from this conversation. Would you like me to add them to Tasks?</p>
+                <div class="action-list">
+                  <div class="action-item"><strong>Dashboard + task-board screens</strong><span>Mina Park</span></div>
+                  <div class="action-item"><strong>Clean and tag interview notes</strong><span>Aisha Rahman</span></div>
+                  <div class="action-item"><strong>Connect findings to CSCW literature</strong><span>Daniel Cho or Leo Martinez</span></div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                  <button class="btn primary" onclick="addChatActionsToTasks()">Add to Tasks</button>
+                  <button class="btn soft" onclick="page('summary')">Generate Summary</button>
+                  <button class="btn ghost" onclick="focusChat('Edit the action items before adding them: ')">Edit First</button>
+                </div>
+              </div></div>
+            </div>
+            <div class="chat-input">
+              <button class="icon-btn" style="font-size:18px" onclick="toast('Attachment picker opened.')">＋</button>
+              <input id="chatInput" placeholder="Write to your team…" />
+              <button class="btn soft" onclick="insertAiDraft()">✦ AI</button>
+              <button class="btn primary" onclick="sendMessage()">Send</button>
+            </div>
+          </section>
+          <aside class="side-panel">
+            <div class="mini-card"><h4>Today's focus</h4><div class="side-list"><div>Dashboard + Task-board Screens need progress before Mar 22.</div><div>Interview Coding & Theme Tagging was reassigned to Aisha Rahman.</div><div>Leo Martinez may need support with script scope.</div></div></div>
+            <div class="mini-card"><h4>Quick call</h4><button class="btn soft" onclick="toast('Voice call started for the project room.')" style="width:100%;margin-bottom:8px">Voice call</button><button class="btn soft" onclick="toast('Zoom link copied to the team chat.')" style="width:100%">Zoom integration</button></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 08 Meeting Summary -->
+      <div id="summaryPage" class="app-page hidden" data-frame="08 Meeting Summary">
+        <div class="summary-layout">
+          <aside class="card">
+            <div class="card-title"><div><h3>Recent meetings</h3><div class="hint">Saved project records</div></div></div>
+            <div class="meeting-list">
+              <button class="active">Weekly Studio Sync – Week 5</button>
+              <button>Prototype Critique</button>
+              <button>Mid-term Review</button>
+              <button>Kickoff</button>
+            </div>
+          </aside>
+          <section class="card summary-card">
+            <div class="badge balanced" style="display:inline-flex;align-items:center;gap:6px;"><div class="ai-dot"></div>Teamki AI · generated 2 min after meeting</div>
+            <h2>Weekly Studio Sync – Week 5</h2>
+            <div class="meta">Mar 12, 2026 · 48 min · 4 attendees</div>
+            <div class="summary-section"><h3>Meeting Goal</h3><p>Align on prototype direction, distribute remaining research synthesis, and decide on testing approach.</p></div>
+            <div class="summary-section"><h3>Key Discussion Points</h3><ul><li>Interview coding is behind schedule and needs a clear owner.</li><li>Prototype direction should focus on card-based dashboard flow.</li><li>Leo Martinez is overloaded across presentation and testing.</li><li>Team needs a clear usability testing plan.</li></ul></div>
+            <div class="summary-section"><h3>Decisions Made</h3><ul><li>Move forward with the dashboard-based prototype direction.</li><li>Run usability tests with 5 participants next week.</li><li>Reassign Interview Coding & Theme Tagging from Leo Martinez to Aisha Rahman.</li></ul></div>
+            <div class="summary-section">
+              <h3>Action Items</h3>
+              <div class="card table-card" style="box-shadow:none;border-radius:14px;margin-top:4px">
+                <table>
+                  <thead><tr><th>Task</th><th>Owner</th><th>Deadline</th></tr></thead>
+                  <tbody>
+                    <tr><td>Finalize dashboard and task-board screens</td><td>Mina Park</td><td>Mar 22</td></tr>
+                    <tr><td>Code remaining interview transcripts</td><td>Aisha Rahman</td><td>Mar 20</td></tr>
+                    <tr><td>Write usability test script and consent intro</td><td>Leo Martinez</td><td>Mar 19</td></tr>
+                    <tr><td>Connect findings to CSCW literature</td><td>Daniel Cho</td><td>Mar 24</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="summary-actions">
+              <button class="btn" onclick="editSummary()">Edit Summary</button>
+              <button class="btn primary" onclick="createSummaryTasks()">Create Tasks</button>
+              <button class="btn soft" onclick="shareSummary()">Share with Team</button>
+              <button class="btn primary" onclick="saveSummary()">Save to Project</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 09 Files -->
+      <div id="filesPage" class="app-page hidden" data-frame="09 Files">
+        <div class="files-layout">
+          <aside class="card category">
+            <button class="active">All files</button>
+            <button>Research notes</button>
+            <button>Transcripts</button>
+            <button>Slides</button>
+            <button>Brainstorming</button>
+            <button>Prototypes</button>
+            <button>Summaries</button>
+          </aside>
+          <section>
+            <div class="controls"><div></div><button class="btn primary" onclick="addFile()">↑ Upload / Add Link</button></div>
+            <div class="card table-card">
+              <table>
+                <thead><tr><th>File Name</th><th>Type</th><th>Owner</th><th>Updated</th></tr></thead>
+                <tbody id="fileTableBody"></tbody>
+              </table>
+            </div>
+            <div class="integration-row">
+              <button class="integration">Google Docs</button><button class="integration">Google Sheets</button><button class="integration">Slides</button><button class="integration">Figma</button><button class="integration">Zoom</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 10 Team -->
+      <div id="teamPage" class="app-page hidden" data-frame="10 Team">
+        <div class="controls"><div></div><button class="btn primary" onclick="openTaskModal()">✦ Rebalance with AI</button></div>
+        <div class="member-grid" id="memberGrid"></div>
+      </div>
+
+      <!-- 11 Profile -->
+      <div id="profilePage" class="app-page hidden" data-frame="11 Profile">
+        <div class="profile-grid">
+          <section class="card profile-main">
+            <div class="large-avatar" id="profileAvatar"></div>
+            <h2>Mina Park</h2>
+            <p>UI Design / Presentation</p>
+            <div class="badge medium">Medium workload</div>
+            <div style="height:16px"></div>
+            <button class="btn soft" onclick="editProfile()" style="width:100%">Edit profile</button>
+          </section>
+          <section class="card">
+            <div class="profile-section"><h3>Academic Information</h3>
+              <div class="info-grid">
+                <div class="detail-box"><span>Major</span><p>Culture Design Management + IID</p></div>
+                <div class="detail-box"><span>Year</span><p>Year 3</p></div>
+                <div class="detail-box"><span>Availability</span><p>Mon, Wed, Fri</p></div>
+                <div class="detail-box"><span>Personal Progress</span><p>23%</p><div class="bar" style="margin-top:8px"><span style="width:23%"></span></div></div>
+              </div>
+            </div>
+            <div class="profile-section"><h3>Collaboration Style</h3><p style="line-height:1.78;color:var(--text-2);margin:0;font-size:13.5px">Visual thinker. Prefers async briefs, weekly sync meetings, and clearly assigned ownership before starting design work.</p></div>
+            <div class="profile-section"><h3>Strengths</h3><div class="tags"><div class="chip">Visual design</div><div class="chip">Concept development</div><div class="chip">Presentation structure</div><div class="chip">Storytelling</div></div></div>
+            <div class="profile-section"><h3>Preferred Roles</h3><div class="tags"><div class="chip">UI design</div><div class="chip">Slide design</div><div class="chip">Research synthesis</div></div></div>
+            <div class="profile-section"><h3>Current Tasks</h3>
+              <div class="side-list">
+                <div>Dashboard + Task-board Screens — 45% — Due Mar 22</div>
+                <div>Final Presentation Deck — 0% — Due Mar 27</div>
+              </div>
+            </div>
+            <div class="profile-section"><h3>Recent Contributions</h3>
+              <ul style="line-height:1.82;color:var(--text-2);font-size:13.5px;margin:0;padding-left:18px">
+                <li>Designed the second version of the dashboard, task board, and AI modal screens in Figma.</li>
+                <li>Restructured the final presentation deck into Problem, Research, Prototype Flow, and Evaluation sections.</li>
+                <li>Synthesized interview insights into three themes: unclear ownership, hidden coordination labor, and late progress discovery.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 04 AI Task Coordination Modal -->
+<div id="taskModal" class="modal-backdrop" data-frame="04 AI Task Coordination Modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>✦ Teamki AI Task Coordination</h2>
+        <p class="subtext">Suggested, not automatic. No changes are made until you apply.</p>
+      </div>
+      <button class="close" onclick="closeTaskModal()">✕</button>
+    </div>
+    <div class="ai-flow-grid">
+      <div class="flow-panel">
+        <h3>Before AI</h3>
+        <div class="flow-member"><div class="flow-member-left"><span class="mini-avatar over">LM</span><span class="flow-member-name">Leo Martinez</span></div><span class="flow-task-count">4</span><span class="badge over">Overloaded</span></div>
+        <div class="flow-member"><div class="flow-member-left"><span class="mini-avatar low">AR</span><span class="flow-member-name">Aisha Rahman</span></div><span class="flow-task-count">1</span><span class="badge low">Low</span></div>
+      </div>
+      <div class="flow-panel">
+        <h3>AI Plan</h3>
+        <div class="flow-action">
+          <div class="flow-action-title"><span class="task-type-icon">🧩</span>Move Interview Coding → Aisha</div>
+          <div class="reason-chips"><span class="reason-chip">low workload</span><span class="reason-chip">data skills</span><span class="reason-chip">deadline fit</span></div>
+        </div>
+        <div class="flow-action">
+          <div class="flow-action-title"><span class="task-type-icon">🎤</span>Split Final Script → Mina + Leo</div>
+          <div class="reason-chips"><span class="reason-chip">at risk</span><span class="reason-chip">design context</span><span class="reason-chip">testing evidence</span></div>
+        </div>
+        <div class="flow-action">
+          <div class="flow-action-title"><span class="task-type-icon">🎨</span>Keep Prototype Screens with Mina</div>
+          <div class="reason-chips"><span class="reason-chip">already started</span><span class="reason-chip">UI strength</span></div>
+        </div>
+      </div>
+      <div class="flow-panel">
+        <h3>After AI</h3>
+        <div class="flow-member"><div class="flow-member-left"><span class="mini-avatar">LM</span><span class="flow-member-name">Leo Martinez</span></div><span class="flow-task-count">3</span><span class="badge medium">Medium</span></div>
+        <div class="flow-member"><div class="flow-member-left"><span class="mini-avatar">AR</span><span class="flow-member-name">Aisha Rahman</span></div><span class="flow-task-count">2</span><span class="badge balanced">Balanced</span></div>
+      </div>
+    </div>
+    <div class="support-note" style="margin-top:14px;">✦ You can edit this before applying. AI supports coordination, but the team stays in control.</div>
+    <div class="modal-actions">
+      <button class="btn primary" onclick="applySuggestions()">Apply suggestions</button>
+      <button class="btn soft" onclick="toast('Manual edit mode enabled. Review each suggestion before applying.')">Edit manually</button>
+      <button class="btn" onclick="regenerateSuggestions()">Regenerate</button>
+      <button class="btn ghost" onclick="closeTaskModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="taskDetailModal" class="modal-backdrop" data-frame="Task Detail Modal">
+  <div class="modal small">
+    <div class="modal-head">
+      <div>
+        <h2 id="taskDetailTitle">Task details</h2>
+        <p class="subtext">Edit ownership, status, progress, or request support.</p>
+      </div>
+      <button class="close" onclick="closeTaskDetail()">✕</button>
+    </div>
+    <div class="task-modal-grid">
+      <div>
+        <div class="field-label">Owner</div>
+        <select id="taskOwner" class="select">
+          <option>Mina Park</option><option>Daniel Cho</option><option>Aisha Rahman</option><option>Leo Martinez</option><option>Mina Park + Leo Martinez</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Status</div>
+        <select id="taskStatus" class="select">
+          <option>Not Started</option><option>In Progress</option><option>At Risk</option><option>Completed</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Priority</div>
+        <select id="taskPriority" class="select">
+          <option>Low</option><option>Medium</option><option>High</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Progress</div>
+        <input id="taskProgress" class="input" type="number" min="0" max="100" />
+      </div>
+      <div class="toggle-row">
+        <div><strong>Request support</strong><div class="hint">A gentle signal that this task may need clearer ownership.</div></div>
+        <button id="supportToggle" class="toggle" onclick="toggleSupport()" aria-label="Toggle support needed"></button>
+      </div>
+      <textarea id="taskNotes" class="textarea" placeholder="Notes for the team..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" onclick="saveTaskDetail()">Save changes</button>
+      <button class="btn soft" onclick="requestSupportFromDetail()">Request support</button>
+      <button class="btn ghost" onclick="closeTaskDetail()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 12 Ask Teamki AI Modal -->
+<div id="askModal" class="modal-backdrop" data-frame="12 Ask Teamki AI Modal">
+  <div class="modal small">
+    <div class="modal-head">
+      <div><h2>✦ Ask Teamki AI</h2><p class="subtext">Ask about tasks, workload, meetings, or next steps.</p></div>
+      <button class="close" onclick="closeAskModal()">✕</button>
+    </div>
+    <input id="askInput" class="input" placeholder="Ask about tasks, workload, meetings, or next steps…" />
+    <div class="prompt-grid">
+      <button onclick="askTeamki(this.textContent)">What should we focus on today?</button>
+      <button onclick="askTeamki(this.textContent)">Who is overloaded?</button>
+      <button onclick="askTeamki(this.textContent)">Summarize recent progress.</button>
+      <button onclick="askTeamki(this.textContent)">Suggest next steps before the deadline.</button>
+    </div>
+    <div id="aiAnswer" class="ai-answer">Today, the team should prioritize Dashboard + Task-board Screens and Interview Coding & Theme Tagging. Final Presentation Script is at risk, and Leo Martinez may need support before the deadline.</div>
+    <div class="modal-actions">
+      <button class="btn primary" onclick="addAiSuggestion()">Add suggestion to tasks</button>
+      <button class="btn ghost" onclick="closeAskModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="frameTitle" class="frame-title">01 Login</div>
+
+<script>
+  const titles = {
+    home: ['Interaction Design Final Project','IXD 401 – Spring Studio · 12 days until final review'],
+    tasksTable: ['Tasks','Manage assignments, deadlines, and progress for the project.'],
+    tasksKanban: ['Tasks','Manage assignments, deadlines, and progress for the project.'],
+    chat: ['Team Chat','One place to align — Teamki AI is listening for action items.'],
+    summary: ["Meeting Summary","An AI-generated structure of what was decided and who's doing what."],
+    files: ['Files & Deliverables','Everything your project produces, kept in one tidy place.'],
+    team: ['Team','Strengths, availability, and current load — at a glance.'],
+    profile: ['My Profile','How you show up in your team — visible to your collaborators.']
+  };
+  let balanced = false;
+  let taskSortAsc = true;
+  let activeFileCategory = 'All files';
+  const taskData = [
+    ['CSCW Literature Review','Daniel Cho','Mar 18','In Progress','High',60],
+    ['Usability Test Recruiting','Aisha Rahman','Mar 19','Completed','Medium',100],
+    ['Interview Coding & Theme Tagging','Aisha Rahman','Mar 20','Not Started','Medium',0],
+    ['Dashboard + Task-board Screens','Mina Park','Mar 22','In Progress','High',45],
+    ['Final Presentation Script','Leo Martinez','Mar 25','At Risk','High',20],
+    ['Usability Test Plan','Leo Martinez','Mar 21','In Progress','Medium',30],
+    ['Final Presentation Deck','Mina Park','Mar 27','Not Started','Medium',0],
+    ['Findings Synthesis Matrix','Daniel Cho','Mar 24','In Progress','High',35],
+    ['APA Bibliography Cleanup','Aisha Rahman','Mar 26','Completed','Low',100]
+  ];
+  const memberData = [
+    {n:'Mina Park', a:'MP', role:'UI Design / Presentation', av:'Mon, Wed, Fri', str:['Visual design','Concept development','Presentation structure'], progress:23, tasks:2, badge:'Medium workload', cls:'medium'},
+    {n:'Daniel Cho', a:'DC', role:'Research / Literature', av:'Tue, Thu', str:['Literature review','Academic writing','Qualitative coding'], progress:48, tasks:2, badge:'Balanced', cls:'balanced'},
+    {n:'Aisha Rahman', a:'AR', role:'Data Organization', av:'Most weekdays', str:['Data organization','Interview transcription','File organization'], progress:50, tasks:1, badge:'Low workload', cls:'low'},
+    {n:'Leo Martinez', a:'LM', role:'Presentation / Testing', av:'Limited this week', str:['Public speaking','Usability testing','Storyboarding'], progress:25, tasks:4, badge:'Overloaded', cls:'over'}
+  ];
+  const fileData = [
+    ['Interview Notes – Round 1','Notes','Daniel Cho','Mar 10','Research notes'],
+    ['Interview Transcripts','Document','Aisha Rahman','Mar 12','Transcripts'],
+    ['Final Presentation Deck v2','Slides','Mina Park','Mar 14','Slides'],
+    ['Figma Prototype Link','Link','Mina Park','Mar 14','Prototypes'],
+    ['AI Meeting Summary – Week 4','Summary','Teamki AI','Mar 06','Summaries'],
+    ['Final Research Report Draft','Document','Daniel Cho','Mar 13','Research notes']
+  ];
+  const aiAnswers = {
+    'What should we focus on today?': 'Focus on Dashboard + Task-board Screens, Interview Coding & Theme Tagging, and tightening the Final Presentation Script scope before prototype freeze.',
+    'Who is overloaded?': balanced ? 'The workload is currently balanced. Leo Martinez still has time-sensitive presentation work, but ownership is clearer after rebalancing.' : 'Leo Martinez is overloaded with 4 active tasks and limited availability. Aisha Rahman has the most room to take on structured research work.',
+    'Summarize recent progress.': 'Recent progress: Mina advanced the dashboard and task-board prototype, Aisha completed bibliography cleanup, Daniel uploaded interview notes, and Leo flagged uncertainty around the final script.',
+    'Suggest next steps before the deadline.': 'Next steps: freeze prototype screens by Mar 22, finish interview coding by Mar 20, split the final script, and schedule one rehearsal before Mar 26.'
+  };
+  const meetingData = {
+    'Weekly Studio Sync – Week 5': ['Mar 12, 2026 · 48 min · 4 attendees', 'Align on prototype direction, distribute remaining research synthesis, and decide on testing approach.'],
+    'Prototype Critique': ['Mar 09, 2026 · 32 min · 4 attendees', 'Capture critique feedback, narrow the dashboard flow, and decide which prototype revisions matter most.'],
+    'Mid-term Review': ['Mar 01, 2026 · 55 min · 4 attendees', 'Review research findings, validate the collaboration problem framing, and agree on presentation structure.'],
+    'Kickoff': ['Feb 18, 2026 · 28 min · 4 attendees', 'Confirm project scope, team roles, early milestones, and shared working norms.']
+  };
+
+  // ─── INITIALS-ONLY AVATARS: profile photos removed ───
+  const AVATAR_NAMES = {
+    'MP': 'Mina Park',
+    'DC': 'Daniel Cho',
+    'AR': 'Aisha Rahman',
+    'LM': 'Leo Martinez',
+    'AI': 'Teamki AI'
+  };
+
+  function avatarSVG(id, size) {
+    const s = size || 48;
+    const initials = String(id || 'MP').slice(0, 2).toUpperCase();
+    const radius = Math.round(s * 0.33);
+    const fontSize = Math.max(11, Math.round(s * 0.34));
+    const label = AVATAR_NAMES[initials] || initials;
+    return `<span class="initial-avatar" title="${label}" aria-label="${label}" style="width:${s}px;height:${s}px;border-radius:${radius}px;font-size:${fontSize}px;">${initials}</span>`;
+  }
+  window.avatarSVG = avatarSVG;
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function currentFrame() {
+    const active = document.querySelector('.screen.active');
+    if (active && active.id !== 'app') return active.dataset.frame;
+    const appPage = document.querySelector('.app-page:not(.hidden)');
+    return appPage?.dataset.frame || '03 Homepage / Dashboard';
+  }
+  function updateFrameTitle() { document.getElementById('frameTitle').textContent = currentFrame(); }
+
+  function go(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    if (screen === 'home') {
+      document.getElementById('app').classList.add('active');
+      page('home');
+    } else {
+      document.getElementById(screen).classList.add('active');
+    }
+    updateFrameTitle();
+  }
+
+  function selectProject(card) {
+    document.querySelectorAll('.project-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const title = card.querySelector('.project-title').textContent;
+    const detail = card.querySelector('.mini-row span').textContent;
+    const percent = card.querySelector('.mini-row span:last-child').textContent;
+    document.querySelector('.current-project strong').textContent = title;
+    document.querySelector('.current-project small').textContent = detail;
+    document.querySelector('.ring-mini-text').textContent = percent + ' · active';
+    document.querySelector('.ring-mini').style.background = `conic-gradient(var(--blue) 0 ${percent}, #DDF0FA ${percent} 100%)`;
+    toast(title + ' selected.');
+  }
+
+  function createProject() {
+    const name = window.prompt('New project name', 'New Teamki Project');
+    if (!name) return;
+    const panel = document.querySelector('.project-panel');
+    const card = document.createElement('div');
+    card.className = 'project-card';
+    card.innerHTML = `
+      <div class="project-top"><div class="project-title">${escapeHTML(name)}</div><div class="due">Due TBD</div></div>
+      <div class="mini-progress"><span style="width:0%"></span></div>
+      <div class="mini-row"><span>New workspace · 1 member</span><span>0%</span></div>`;
+    card.addEventListener('click', () => selectProject(card));
+    panel.insertBefore(card, panel.querySelector('.full-btn'));
+    selectProject(card);
+  }
+
+  function page(name) {
+    document.getElementById('app').classList.add('active');
+    document.querySelectorAll('.app-page').forEach(p => p.classList.add('hidden'));
+    document.getElementById(name + 'Page').classList.remove('hidden');
+    document.querySelectorAll('.nav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.page === name || (name === 'tasksKanban' && b.dataset.page === 'tasksTable') || (name === 'summary' && b.dataset.page === 'chat'));
+    });
+    const t = titles[name] || titles.home;
+    document.getElementById('pageTitle').textContent = t[0];
+    document.getElementById('pageSubtitle').textContent = t[1];
+    updateFrameTitle();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.querySelector('span').textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function showNotifications() {
+    document.querySelector('.notif-dot')?.remove();
+    toast('3 updates: prototype freeze, new interview notes, and script scope flagged.');
+  }
+
+  function dismissInsight() {
+    document.getElementById('aiInsightText').textContent = 'Workload insight dismissed. Teamki AI will keep watching for deadline and ownership risks.';
+    toast('Insight dismissed.');
+  }
+
+  function openTaskModal() { document.getElementById('taskModal').classList.add('active'); document.getElementById('frameTitle').textContent = '04 AI Task Coordination Modal'; }
+  function closeTaskModal() { document.getElementById('taskModal').classList.remove('active'); updateFrameTitle(); }
+  function openAskModal() { document.getElementById('askModal').classList.add('active'); document.getElementById('frameTitle').textContent = '12 Ask Teamki AI Modal'; }
+  function closeAskModal() { document.getElementById('askModal').classList.remove('active'); updateFrameTitle(); }
+
+  function applySuggestions() {
+    balanced = true;
+    closeTaskModal();
+    toast('Task plan updated by Teamki AI.');
+    document.getElementById('overallPercent').textContent = '64%';
+    document.getElementById('overallFill').style.width = '64%';
+    document.getElementById('weekGain').textContent = '↑ +18% this week';
+    document.getElementById('circleProgress').style.background = 'conic-gradient(var(--blue) 0 64%, #E0F2FA 64% 100%)';
+    document.querySelector('#circleProgress strong').textContent = '64%';
+    document.getElementById('aiInsightText').textContent = 'Teamki AI updated the plan. Interview Coding & Theme Tagging is now assigned to Aisha Rahman, and Final Presentation Script is shared more clearly between Mina Park and Leo Martinez.';
+    // Update sidebar ring
+    document.querySelector('.ring-mini').style.background = 'conic-gradient(var(--blue) 0 64%, #DDF0FA 64% 100%)';
+    document.querySelector('.ring-mini-text').textContent = '64% · 12 days left';
+    renderWorkload(); renderTeam(); renderTasks();
+  }
+
+  function regenerateSuggestions() {
+    const suggestions = document.querySelector('.suggestions');
+    suggestions.innerHTML = `
+      <div class="suggestion"><div><h3>Move research coding support to Aisha Rahman and keep Daniel Cho on synthesis.</h3><p>Reason: Aisha has capacity for structured transcript work while Daniel is strongest on literature framing.</p></div><div class="confidence">High confidence</div></div>
+      <div class="suggestion"><div><h3>Split the Final Presentation Script into design story and testing evidence.</h3><p>Reason: Mina can own the prototype story while Leo owns test findings and rehearsal notes.</p></div><div class="confidence">Medium</div></div>
+      <div class="suggestion"><div><h3>Add a rehearsal checkpoint before final review.</h3><p>Reason: The deck and script tasks both depend on one shared dry run before Mar 26.</p></div><div class="confidence">High confidence</div></div>`;
+    toast('New AI suggestions generated.');
+  }
+
+  function addTask() {
+    // Create an inline add-task modal
+    const existing = document.getElementById('addTaskInline');
+    if (existing) { existing.remove(); return; }
+
+    const wrap = document.createElement('div');
+    wrap.id = 'addTaskInline';
+    wrap.style.cssText = 'background:white;border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;display:grid;gap:12px;box-shadow:var(--shadow-sm);animation:fadeIn .18s ease;';
+    wrap.innerHTML = `
+      <div style="font-family:\'Sora\',sans-serif;font-weight:700;font-size:14px">Add new task</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><div class="field-label">Task name</div><input class="input" id="newTaskName" placeholder="Task description…" style="height:42px"/></div>
+        <div><div class="field-label">Owner</div>
+          <select class="select" id="newTaskOwner"><option>Mina Park</option><option>Daniel Cho</option><option>Aisha Rahman</option><option>Leo Martinez</option></select></div>
+        <div><div class="field-label">Deadline</div><input class="input" id="newTaskDeadline" placeholder="e.g. Mar 28" style="height:42px"/></div>
+        <div><div class="field-label">Priority</div>
+          <select class="select" id="newTaskPriority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn primary" onclick="confirmAddTask()">Add task</button>
+        <button class="btn ghost" onclick="document.getElementById(\'addTaskInline\').remove()">Cancel</button>
+      </div>`;
+
+    const tableCard = document.querySelector('#tasksTablePage .table-card');
+    if (tableCard) tableCard.before(wrap);
+    document.getElementById('newTaskName')?.focus();
+  }
+
+  window.confirmAddTask = function() {
+    const name = document.getElementById('newTaskName')?.value.trim();
+    if (!name) { toast('Enter a task name.'); return; }
+    const owner = document.getElementById('newTaskOwner')?.value || 'Mina Park';
+    const deadline = document.getElementById('newTaskDeadline')?.value || 'Mar 28';
+    const priority = document.getElementById('newTaskPriority')?.value || 'Medium';
+    taskData.unshift([name, owner, deadline, 'Not Started', priority, 0, false, '']);
+    document.getElementById('addTaskInline')?.remove();
+    renderTasks();
+    saveState();
+    toast('Task added: ' + name);
+  };
+
+  function sortTasks() {
+    taskSortAsc = !taskSortAsc;
+    const priority = {High: 0, Medium: 1, Low: 2};
+    taskData.sort((a, b) => taskSortAsc ? priority[a[4]] - priority[b[4]] : priority[b[4]] - priority[a[4]]);
+    renderTasks();
+    toast(taskSortAsc ? 'Tasks sorted high to low priority.' : 'Tasks sorted low to high priority.');
+  }
+
+  function addChatActionsToTasks() {
+    const additions = [
+      ['Connect findings to CSCW literature','Daniel Cho','Mar 24','In Progress','High',35]
+    ];
+    additions.forEach(task => {
+      if (!taskData.some(t => t[0] === task[0])) taskData.push(task);
+    });
+    renderTasks();
+    toast('Action items added to Tasks.');
+  }
+
+  function focusChat(text) {
+    const input = document.getElementById('chatInput');
+    input.value = text;
+    input.focus();
+  }
+
+  function insertAiDraft() {
+    focusChat('Teamki AI suggests we split the script and confirm prototype freeze owners today.');
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) { toast('Write a message first.'); return; }
+    document.getElementById('messages').insertAdjacentHTML('beforeend', `
+      <div class="msg mine"><div class="avatar">MP</div><div class="bubble"><div class="name">Mina Park</div><p>${escapeHTML(text)}</p></div></div>`);
+    input.value = '';
+    toast('Message sent.');
+  }
+
+  function askTeamki(question) {
+    document.getElementById('askInput').value = question;
+    document.getElementById('aiAnswer').textContent = aiAnswers[question] || 'Teamki AI can help with workload, tasks, meetings, deadlines, and next steps for this project.';
+  }
+
+  function addAiSuggestion() {
+    taskData.unshift(['AI suggested next-step review','Mina Park','Mar 22','Not Started','Medium',0]);
+    renderTasks();
+    closeAskModal();
+    toast('Suggestion added to Tasks.');
+  }
+
+  function editSummary() {
+    const card = document.querySelector('.summary-card');
+    card.setAttribute('contenteditable', 'true');
+    card.focus();
+    toast('Summary is editable. Click Save to Project when finished.');
+  }
+
+  function addFile() {
+    const existing = document.getElementById('addFileInline');
+    if (existing) { existing.remove(); return; }
+
+    const wrap = document.createElement('div');
+    wrap.id = 'addFileInline';
+    wrap.style.cssText = 'background:white;border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;display:grid;gap:12px;box-shadow:var(--shadow-sm);animation:fadeIn .18s ease;';
+    wrap.innerHTML = `
+      <div style="font-family:\'Sora\',sans-serif;font-weight:700;font-size:14px">Upload or add link</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><div class="field-label">File or link name</div><input class="input" id="newFileName" placeholder="e.g. Figma Prototype v3" style="height:42px"/></div>
+        <div><div class="field-label">Type</div>
+          <select class="select" id="newFileType"><option>Document</option><option>Link</option><option>Slides</option><option>Notes</option><option>Summary</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn primary" onclick="confirmAddFile()">Add file</button>
+        <button class="btn ghost" onclick="document.getElementById(\'addFileInline\').remove()">Cancel</button>
+      </div>`;
+
+    const section = document.querySelector('#filesPage section');
+    if (section) section.prepend(wrap);
+    document.getElementById('newFileName')?.focus();
+  }
+
+  window.confirmAddFile = function() {
+    const name = document.getElementById('newFileName')?.value.trim();
+    if (!name) { toast('Enter a file name.'); return; }
+    const type = document.getElementById('newFileType')?.value || 'Document';
+    fileData.unshift([name, type, 'Mina Park', 'Today', 'All files']);
+    activeFileCategory = 'All files';
+    document.querySelectorAll('.category button').forEach((b, i) => b.classList.toggle('active', i === 0));
+    document.getElementById('addFileInline')?.remove();
+    renderFiles();
+    toast('File added: ' + name);
+  };
+
+  function editProfile() {
+    const profileSection = document.querySelector('#profilePage .card:last-child');
+    const avBox = document.querySelector('#profilePage .detail-box:nth-child(3) p');
+    const availText = avBox ? avBox.textContent : 'Mon, Wed, Fri';
+
+    // Create a subtle inline edit panel
+    const existing = document.getElementById('profileEditPanel');
+    if (existing) { existing.remove(); toast('Edit panel closed.'); return; }
+
+    const panel = document.createElement('div');
+    panel.id = 'profileEditPanel';
+    panel.style.cssText = 'background:var(--soft);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;display:grid;gap:12px;';
+    panel.innerHTML = `
+      <div style="font-family:\'Sora\',sans-serif;font-weight:700;font-size:14px;color:var(--text);margin-bottom:4px">Edit Profile</div>
+      <div><div class="field-label">Availability</div><input class="input" id="editAvail" value="${availText}" style="height:42px"/></div>
+      <div><div class="field-label">Collaboration style note</div><textarea class="textarea" id="editStyle" style="min-height:70px">Visual thinker. Prefers async briefs, weekly sync meetings, and clearly assigned ownership before starting design work.</textarea></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn primary" onclick="saveProfileEdit()">Save changes</button>
+        <button class="btn ghost" onclick="document.getElementById(\'profileEditPanel\').remove()">Cancel</button>
+      </div>`;
+    document.querySelector('#profilePage .card:last-child').appendChild(panel);
+    toast('Profile is now editable.');
+  }
+
+  window.saveProfileEdit = function() {
+    const av = document.getElementById('editAvail')?.value;
+    const style = document.getElementById('editStyle')?.value;
+    if (av) document.querySelector('#profilePage .detail-box:nth-child(3) p').textContent = av;
+    if (style) document.querySelector('#profilePage .profile-section:nth-child(2) p').textContent = style;
+    document.getElementById('profileEditPanel')?.remove();
+    toast('Profile updated successfully.');
+  };
+
+  function renderWorkload() {
+    const rows = [
+      ['Mina Park','UI Design / Presentation','2 tasks',52,'Medium workload','medium'],
+      ['Daniel Cho','Research / Literature','2 tasks',56,'Balanced','balanced'],
+      balanced ? ['Aisha Rahman','Data Organization','2 tasks',54,'Balanced','balanced'] : ['Aisha Rahman','Data Organization','1 task',32,'Low workload','low'],
+      balanced ? ['Leo Martinez','Presentation / Testing','3 tasks',68,'Medium workload','medium'] : ['Leo Martinez','Presentation / Testing','4 tasks',92,'Overloaded','over']
+    ];
+    document.getElementById('workloadList').innerHTML = rows.map(r => `
+      <div class="workload-row">
+        <div><strong>${r[0]}</strong><div class="role">${r[1]} — ${r[2]}</div></div>
+        <div class="bar"><span style="width:${r[3]}%"></span></div>
+        <div class="badge ${r[5]}">${r[4]}</div>
+      </div>`).join('');
+  }
+
+  function renderTasks() {
+    const statusColor = s => s === 'Completed' ? 'low' : s === 'At Risk' ? 'over' : s === 'In Progress' ? 'balanced' : '';
+    document.getElementById('taskTableBody').innerHTML = taskData.map(t => `
+      <tr>
+        <td><strong>${t[0]}</strong></td>
+        <td>${t[0] === 'Final Presentation Script' && balanced ? 'Mina Park + Leo Martinez' : t[1]}</td>
+        <td>${t[2]}</td>
+        <td><span class="badge ${statusColor(t[3])}">${t[3]}</span></td>
+        <td><span class="chip">${t[4]}</span></td>
+        <td><div class="percent-cell"><div class="small-bar"><span style="width:${t[5]}%"></span></div>${t[5]}%</div></td>
+      </tr>`).join('');
+
+    const statuses = ['Not Started','In Progress','At Risk','Completed'];
+    document.getElementById('kanbanBoard').innerHTML = statuses.map(status => {
+      const tasks = taskData.filter(t => t[3] === status);
+      const headColor = status === 'At Risk' ? '#C8233D' : status === 'Completed' ? '#0B9966' : status === 'In Progress' ? 'var(--blue-dark)' : 'var(--muted)';
+      return `<div class="kanban-col">
+        <div class="kanban-head"><strong style="color:${headColor}">${status}</strong><span class="count">${tasks.length}</span></div>
+        ${tasks.map(t => `<div class="task-card"><strong>${t[0]}</strong>
+          <div class="task-meta"><span class="chip">${t[0] === 'Final Presentation Script' && balanced ? 'Mina Park + Leo' : t[1]}</span><span class="chip">${t[2]}</span><span class="chip">${t[4]}</span></div>
+          <div class="small-bar" style="width:100%"><span style="width:${t[5]}%"></span></div>
+        </div>`).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  function renderFiles() {
+    const rows = fileData.filter(f => activeFileCategory === 'All files' || f[4] === activeFileCategory || f[1] === activeFileCategory.replace(/s$/, ''));
+    document.getElementById('fileTableBody').innerHTML = rows.map(f => `
+      <tr class="file-row" onclick="toast('${escapeHTML(f[0])} opened.')"><td><strong>${escapeHTML(f[0])}</strong></td><td>${escapeHTML(f[1])}</td><td>${escapeHTML(f[2])}</td><td>${escapeHTML(f[3])}</td></tr>
+    `).join('');
+  }
+
+  function renderTeam() {
+    const data = memberData.map(m => {
+      if (balanced && m.n === 'Aisha Rahman') return { ...m, tasks: 2, badge: 'Balanced', cls: 'balanced' };
+      if (balanced && m.n === 'Leo Martinez') return { ...m, tasks: 3, badge: 'Medium workload', cls: 'medium' };
+      return m;
+    });
+    document.getElementById('memberGrid').innerHTML = data.map(m => `
+      <div class="member-card">
+        <div class="member-top">
+          <div class="member-id">
+            <div class="member-avatar">${avatarSVG(m.a, 48)}</div>
+            <div><strong>${m.n}</strong><span>${m.role}</span></div>
+          </div>
+          <div class="badge ${m.cls}">${m.badge}</div>
+        </div>
+        <div class="member-detail">
+          <div class="detail-box"><span>Availability</span><p>${m.av}</p></div>
+          <div class="detail-box"><span>Active tasks</span><p>${m.tasks}</p></div>
+        </div>
+        <div class="tags">${m.str.map(s => `<div class="chip">${s}</div>`).join('')}</div>
+        <div class="detail-box"><span>Avg. task progress</span><p>${m.progress}%</p><div class="bar" style="margin-top:8px"><span style="width:${m.progress}%"></span></div></div>
+        <div style="height:12px"></div>
+        <button class="btn soft" onclick="page('chat'); focusChat('Hi ${m.n}, ')" style="width:100%">Message</button>
+      </div>`).join('');
+  }
+
+  document.querySelectorAll('.project-card').forEach(card => card.addEventListener('click', () => selectProject(card)));
+  document.querySelector('.project-panel .btn.ghost.full-btn').addEventListener('click', createProject);
+  document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+  document.getElementById('askInput').addEventListener('keydown', e => { if (e.key === 'Enter') askTeamki(e.target.value.trim()); });
+  document.getElementById('globalSearch').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) return;
+    const foundTask = taskData.find(t => t[0].toLowerCase().includes(q));
+    const foundFile = fileData.find(f => f[0].toLowerCase().includes(q));
+    if (foundTask) { page('tasksTable'); toast('Found task: ' + foundTask[0]); }
+    else if (foundFile) { page('files'); toast('Found file: ' + foundFile[0]); }
+    else toast('No matching task or file found.');
+  });
+  document.querySelectorAll('.meeting-list button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.meeting-list button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const title = btn.textContent;
+    document.querySelector('.summary-card h2').textContent = title;
+    document.querySelector('.summary-card .meta').textContent = meetingData[title][0];
+    document.querySelector('.summary-section p').textContent = meetingData[title][1];
+    toast(title + ' opened.');
+  }));
+  document.querySelectorAll('.category button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.category button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFileCategory = btn.textContent;
+    renderFiles();
+  }));
+  document.querySelectorAll('.integration').forEach(btn => btn.addEventListener('click', () => toast(btn.textContent + ' connected.')));
+
+  // ── Initialize profile page avatar ──
+  const profileAv = document.getElementById('profileAvatar');
+  if (profileAv) profileAv.innerHTML = `<span class="initial-avatar">MP</span>`;
+
+  // ── Wire search box live hint ──
+  const gs = document.getElementById('globalSearch');
+  if (gs) gs.addEventListener('input', () => {});
+
+  // ── Wire "Create a new project" btn properly ──
+  const createBtn = document.querySelector('.project-panel .btn.ghost.full-btn');
+  if (createBtn) createBtn.onclick = createProject;
+
+  renderWorkload();
+  renderTasks();
+  renderTeam();
+  renderFiles();
+  updateFrameTitle();
+</script>
+
+<script>
+/* Teamki visual coordination upgrade */
+(function(){
+  const STATUS_FLOW = ['Not Started','In Progress','At Risk','Completed'];
+  let currentTaskIndex = null;
+  let pipelineState = { discussion:true, tasks:false, summary:false, progress:false };
+
+  const originalToast = window.toast || function(){};
+  const originalPage = window.page;
+  const originalCloseTaskModal = window.closeTaskModal;
+
+  function taskIcon(title) {
+    if (/Literature/i.test(title)) return '📚';
+    if (/Coding|Theme|Interview/i.test(title)) return '🧩';
+    if (/Dashboard|Task-board|Prototype/i.test(title)) return '🎨';
+    if (/Script/i.test(title)) return '🎤';
+    if (/Test/i.test(title)) return '🧪';
+    if (/Deck|Slide/i.test(title)) return '🖼️';
+    if (/Synthesis|Matrix/i.test(title)) return '📊';
+    if (/Bibliography|APA/i.test(title)) return '🔖';
+    return '✓';
+  }
+
+  function statusClass(s) {
+    return s === 'Completed' ? 'low' : s === 'At Risk' ? 'over' : s === 'In Progress' ? 'balanced' : '';
+  }
+
+  function normalizeTasks() {
+    taskData.forEach(t => {
+      if (typeof t[6] === 'undefined') t[6] = false; // support
+      if (typeof t[7] === 'undefined') t[7] = ''; // notes
+    });
+  }
+
+  function saveState() {
+    normalizeTasks();
+    localStorage.setItem('teamkiPrototypeStateV2', JSON.stringify({
+      balanced,
+      tasks: taskData,
+      pipelineState,
+      progress: document.getElementById('overallPercent')?.textContent || '58%'
+    }));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem('teamkiPrototypeStateV2');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved.tasks)) {
+        taskData.splice(0, taskData.length, ...saved.tasks);
+      }
+      if (typeof saved.balanced === 'boolean') balanced = saved.balanced;
+      if (saved.pipelineState) pipelineState = { ...pipelineState, ...saved.pipelineState };
+    } catch(e) {
+      console.warn('Teamki state could not be loaded', e);
+    }
+  }
+
+  window.resetPrototype = function() {
+    localStorage.removeItem('teamkiPrototypeStateV2');
+    location.reload();
+  };
+
+  function injectVisualCards() {
+    const grid = document.querySelector('#homePage .dashboard-grid');
+    if (grid && !document.getElementById('projectFlowCard')) {
+      const flowCard = document.createElement('section');
+      flowCard.id = 'projectFlowCard';
+      flowCard.className = 'card visual-card';
+      flowCard.innerHTML = `
+        <div class="card-title"><div><h3>Project Phases</h3><div class="hint">Where the team is right now</div></div></div>
+        <div class="phase-track">
+          ${phaseItem('📚','Research','Completed',100,'done')}
+          ${phaseItem('🧩','Synthesis','In progress',62,'')}
+          ${phaseItem('🎨','Prototype','In progress',45,'')}
+          ${phaseItem('🧪','Testing','Needs attention',30,'warn')}
+          ${phaseItem('🎤','Presentation','At risk',20,'risk')}
+        </div>`;
+      const recent = [...grid.children].find(el => el.textContent.includes('Recent Activity'));
+      grid.insertBefore(flowCard, recent || null);
+    }
+    if (grid && !document.getElementById('dashboardPipelineCard')) {
+      const pipelineCard = document.createElement('section');
+      pipelineCard.id = 'dashboardPipelineCard';
+      pipelineCard.className = 'card pipeline-card';
+      pipelineCard.innerHTML = `<div class="card-title"><div><h3>Coordination Pipeline</h3><div class="hint">How messy discussion becomes progress</div></div></div><div id="dashboardPipeline" class="pipeline"></div>`;
+      grid.appendChild(pipelineCard);
+    }
+    const chatSide = document.querySelector('#chatPage .side-panel');
+    if (chatSide && !document.getElementById('chatPipelineCard')) {
+      const c = document.createElement('div');
+      c.id = 'chatPipelineCard';
+      c.className = 'mini-card pipeline-card';
+      c.innerHTML = `<h4>Coordination flow</h4><div id="chatPipeline" class="pipeline" style="grid-template-columns:1fr;gap:8px"></div>`;
+      chatSide.prepend(c);
+    }
+    const switchBtn = document.querySelector('.sidebar .switch');
+    if (switchBtn && !document.getElementById('resetPrototypeBtn')) {
+      const reset = document.createElement('button');
+      reset.id = 'resetPrototypeBtn';
+      reset.className = 'btn ghost';
+      reset.style.width = '100%';
+      reset.textContent = 'Reset prototype';
+      reset.onclick = window.resetPrototype;
+      switchBtn.before(reset);
+    }
+  }
+
+  function phaseItem(icon, name, status, pct, cls) {
+    return `<div class="phase-item ${cls}"><div class="phase-icon">${icon}</div><div class="phase-name">${name}</div><div class="phase-status">${status}</div><div class="phase-mini"><span style="width:${pct}%"></span></div></div>`;
+  }
+
+  function renderPipeline() {
+    const html = [
+      ['discussion','💬','Discussion'],
+      ['tasks','✅','Tasks'],
+      ['summary','📝','Summary'],
+      ['progress','📊','Progress']
+    ].map(([key, icon, label]) => `<div class="pipe-step ${pipelineState[key] ? 'done' : ''}"><span class="pipe-icon">${icon}</span><span class="pipe-label">${label}</span></div>`).join('');
+    const dash = document.getElementById('dashboardPipeline');
+    const chat = document.getElementById('chatPipeline');
+    if (dash) dash.innerHTML = html;
+    if (chat) chat.innerHTML = html;
+  }
+
+  function renderAiInsightVisual() {
+    const card = document.querySelector('#homePage .ai-card');
+    if (!card) return;
+    if (balanced) {
+      card.innerHTML = `
+        <div class="card-title"><div><div class="ai-badge"><div class="ai-dot"></div>Teamki AI Insight</div><h3>Task plan updated</h3><div class="hint">Suggested coordination applied</div></div></div>
+        <div class="ai-visual-summary">
+          <div class="ai-person-pill"><div class="mini-avatar">${avatarSVG('AR',34)}</div><div><div class="ai-pill-main">Aisha balanced</div><div class="ai-pill-sub">2 tasks · data work clearer</div></div></div>
+          <div class="ai-arrow">✓</div>
+          <div class="ai-person-pill"><div class="mini-avatar">${avatarSVG('LM',34)}</div><div><div class="ai-pill-main">Leo supported</div><div class="ai-pill-sub">3 tasks · script shared</div></div></div>
+        </div>
+        <div class="support-note">No one was blamed. Teamki only suggested a clearer split.</div>`;
+    } else {
+      card.innerHTML = `
+        <div class="card-title"><div><div class="ai-badge"><div class="ai-dot"></div>Teamki AI Insight</div><h3>Workload imbalance detected</h3><div class="hint">Suggested, not automatic</div></div></div>
+        <div class="ai-visual-summary">
+          <div class="ai-person-pill"><div class="mini-avatar over">${avatarSVG('LM',34)}</div><div><div class="ai-pill-main">Leo · 4 tasks</div><div class="ai-pill-sub">may need support</div></div></div>
+          <div class="ai-arrow">→</div>
+          <div class="ai-person-pill"><div class="mini-avatar low">${avatarSVG('AR',34)}</div><div><div class="ai-pill-main">Aisha · 1 task</div><div class="ai-pill-sub">available capacity</div></div></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn primary" onclick="openTaskModal()">Rebalance tasks</button><button class="btn ghost" onclick="dismissInsight()">Not now</button></div>`;
+    }
+  }
+
+  window.applySuggestions = function() {
+    balanced = true;
+    pipelineState.progress = true;
+
+    const interview = taskData.find(t => t[0] === 'Interview Coding & Theme Tagging');
+    if (interview) interview[1] = 'Aisha Rahman';
+    const script = taskData.find(t => t[0] === 'Final Presentation Script');
+    if (script) { script[1] = 'Mina Park + Leo Martinez'; script[6] = true; }
+
+    if (originalCloseTaskModal) originalCloseTaskModal(); else closeTaskModal();
+    toast('Task plan updated by Teamki AI.');
+    updateProgress(64, '↑ +18% this week');
+    renderAiInsightVisual();
+    renderWorkload();
+    renderTeam();
+    renderTasks();
+    renderPipeline();
+    saveState();
+  };
+
+  function updateProgress(pct, weekText) {
+    document.getElementById('overallPercent').textContent = pct + '%';
+    document.getElementById('overallFill').style.width = pct + '%';
+    document.getElementById('weekGain').textContent = weekText || '↑ +' + (pct-46) + '% this week';
+    document.getElementById('circleProgress').style.background = `conic-gradient(var(--blue) 0 ${pct}%, #E0F2FA ${pct}% 100%)`;
+    document.querySelector('#circleProgress strong').textContent = pct + '%';
+    document.querySelector('.ring-mini').style.background = `conic-gradient(var(--blue) 0 ${pct}%, #DDF0FA ${pct}% 100%)`;
+    document.querySelector('.ring-mini-text').textContent = pct + '% · 12 days left';
+  }
+
+  window.renderWorkload = function() {
+    const rows = [
+      ['Mina Park','MP',2,'Medium','medium'],
+      ['Daniel Cho','DC',2,'Balanced','balanced'],
+      balanced ? ['Aisha Rahman','AR',2,'Balanced','balanced'] : ['Aisha Rahman','AR',1,'Low','low'],
+      balanced ? ['Leo Martinez','LM',3,'Medium','medium'] : ['Leo Martinez','LM',4,'Overloaded','over']
+    ];
+    const list = document.getElementById('workloadList');
+    if (!list) return;
+    list.innerHTML = `
+      <div class="workload-map">
+        ${rows.map(r => `<div class="workload-person ${r[4]}"><div class="workload-avatar">${avatarSVG(r[1], 48)}</div><div class="workload-name">${r[0].split(' ')[0]}</div><div class="workload-count">${r[2]}</div><div class="workload-label">${r[3]}</div></div>`).join('')}
+      </div>
+      <div class="support-note">${balanced ? '✓ Workload is clearer: Aisha can support coding, Leo keeps testing and presentation evidence.' : '⚠ Leo may need support. Aisha has capacity for data organization.'}</div>`;
+  };
+
+  window.renderTasks = function() {
+    normalizeTasks();
+    const tbody = document.getElementById('taskTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = taskData.map((t, i) => `
+      <tr class="file-row" onclick="openTaskDetail(${i})">
+        <td><div class="task-title-with-icon"><span class="task-type-icon">${taskIcon(t[0])}</span><div><strong>${t[0]}</strong>${t[6] ? '<div class="chip support-badge">Support needed</div>' : ''}</div></div></td>
+        <td>${t[1]}</td>
+        <td>${t[2]}</td>
+        <td><span class="badge status-clickable ${statusClass(t[3])}" onclick="event.stopPropagation(); cycleStatus(${i})">${t[3]}</span></td>
+        <td><span class="chip">${t[4]}</span></td>
+        <td><div class="percent-cell"><div class="small-bar"><span style="width:${t[5]}%"></span></div>${t[5]}%</div></td>
+      </tr>`).join('');
+
+    const statuses = ['Not Started','In Progress','At Risk','Completed'];
+    const board = document.getElementById('kanbanBoard');
+    if (!board) return;
+    board.innerHTML = statuses.map(status => {
+      const tasks = taskData.map((t,i)=>({t,i})).filter(({t}) => t[3] === status);
+      const headColor = status === 'At Risk' ? '#C8233D' : status === 'Completed' ? '#0B9966' : status === 'In Progress' ? 'var(--blue-dark)' : 'var(--muted)';
+      return `<div class="kanban-col">
+        <div class="kanban-head"><strong style="color:${headColor}">${status}</strong><span class="count">${tasks.length}</span></div>
+        ${tasks.map(({t,i}) => `<div class="task-card" onclick="openTaskDetail(${i})">
+          <div class="task-title-with-icon"><span class="task-type-icon">${taskIcon(t[0])}</span><strong>${t[0]}</strong></div>
+          <div class="task-meta"><span class="chip">${t[1]}</span><span class="chip">${t[2]}</span><span class="chip">${t[4]}</span>${t[6] ? '<span class="chip support-badge">Support needed</span>' : ''}</div>
+          <div class="small-bar" style="width:100%"><span style="width:${t[5]}%"></span></div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn tiny-action soft" onclick="event.stopPropagation(); cycleStatus(${i})">Change status</button>
+            <button class="btn tiny-action" onclick="event.stopPropagation(); requestSupport(${i})">Request support</button>
+          </div>
+        </div>`).join('')}
+      </div>`;
+    }).join('');
+  };
+
+  window.cycleStatus = function(i) {
+    const t = taskData[i];
+    const next = STATUS_FLOW[(STATUS_FLOW.indexOf(t[3]) + 1) % STATUS_FLOW.length];
+    t[3] = next;
+    if (next === 'Completed') t[5] = 100;
+    if (next === 'In Progress' && t[5] < 20) t[5] = 25;
+    updateProgressFromTasks();
+    renderTasks();
+    renderPipeline();
+    toast('Status updated: ' + next);
+    saveState();
+  };
+
+  function updateProgressFromTasks() {
+    const avg = Math.round(taskData.reduce((sum,t)=>sum+(Number(t[5])||0),0)/taskData.length);
+    const pct = Math.max(balanced ? 64 : 58, Math.min(92, avg));
+    updateProgress(pct, '↑ updated from tasks');
+    pipelineState.progress = true;
+  }
+
+  window.openTaskDetail = function(i) {
+    normalizeTasks();
+    currentTaskIndex = i;
+    const t = taskData[i];
+    document.getElementById('taskDetailTitle').innerHTML = `${taskIcon(t[0])} ${t[0]}`;
+    document.getElementById('taskOwner').value = t[1];
+    document.getElementById('taskStatus').value = t[3];
+    document.getElementById('taskPriority').value = t[4];
+    document.getElementById('taskProgress').value = t[5];
+    document.getElementById('taskNotes').value = t[7] || '';
+    document.getElementById('supportToggle').classList.toggle('on', !!t[6]);
+    document.getElementById('taskDetailModal').classList.add('active');
+  };
+
+  window.closeTaskDetail = function() {
+    document.getElementById('taskDetailModal').classList.remove('active');
+    currentTaskIndex = null;
+  };
+
+  window.toggleSupport = function() {
+    document.getElementById('supportToggle').classList.toggle('on');
+  };
+
+  window.saveTaskDetail = function() {
+    if (currentTaskIndex === null) return;
+    const t = taskData[currentTaskIndex];
+    t[1] = document.getElementById('taskOwner').value;
+    t[3] = document.getElementById('taskStatus').value;
+    t[4] = document.getElementById('taskPriority').value;
+    t[5] = Math.max(0, Math.min(100, Number(document.getElementById('taskProgress').value) || 0));
+    t[6] = document.getElementById('supportToggle').classList.contains('on');
+    t[7] = document.getElementById('taskNotes').value;
+    closeTaskDetail();
+    updateProgressFromTasks();
+    renderTasks();
+    renderWorkload();
+    renderTeam();
+    saveState();
+    toast('Task details saved.');
+  };
+
+  window.requestSupport = function(i) {
+    normalizeTasks();
+    taskData[i][6] = true;
+    renderTasks();
+    saveState();
+    toast('Support request added. Teamki will suggest a clearer split.');
+  };
+
+  window.requestSupportFromDetail = function() {
+    if (currentTaskIndex === null) return;
+    document.getElementById('supportToggle').classList.add('on');
+    taskData[currentTaskIndex][6] = true;
+    renderTasks();
+    saveState();
+    toast('Support request added. Teamki will suggest a clearer split.');
+  };
+
+  window.addChatActionsToTasks = function() {
+    const additions = [
+      ['Connect findings to CSCW literature','Daniel Cho','Mar 24','In Progress','High',35,false,'Added from chat action item.'],
+      ['Clean and tag interview notes','Aisha Rahman','Mar 20','In Progress','Medium',20,false,'Added from chat action item.']
+    ];
+    additions.forEach(task => {
+      if (!taskData.some(t => t[0] === task[0])) taskData.push(task);
+    });
+    pipelineState.tasks = true;
+    renderTasks();
+    renderPipeline();
+    saveState();
+    const aiBubble = document.querySelector('#chatPage .ai-msg .bubble');
+    if (aiBubble && !aiBubble.querySelector('.added-state')) aiBubble.insertAdjacentHTML('beforeend','<div class="support-note added-state" style="margin-top:10px">✓ Added to Tasks</div>');
+    toast('Action items added to Tasks.');
+  };
+
+  window.sendMessage = function() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) { toast('Write a message first.'); return; }
+    const av = `<div class="avatar">MP</div>`;
+    document.getElementById('messages').insertAdjacentHTML('beforeend', `
+      <div class="msg mine">${av}<div class="bubble"><div class="name">Mina Park</div><p>${escapeHTML(text)}</p></div></div>`);
+    input.value = '';
+    pipelineState.discussion = true;
+    renderPipeline();
+    saveState();
+    toast('Message sent.');
+  };
+
+  window.insertAiDraft = function() {
+    focusChat('Could we split the script and confirm owners before rehearsal? I can support the design explanation.');
+  };
+
+  window.createSummaryTasks = function() {
+    const items = [
+      ['Finalize dashboard and task-board screens','Mina Park','Mar 22','In Progress','High',55,false,'From Week 5 summary.'],
+      ['Write usability test script and consent intro','Leo Martinez','Mar 19','At Risk','High',20,true,'From Week 5 summary.']
+    ];
+    items.forEach(task => {
+      if (!taskData.some(t => t[0] === task[0])) taskData.push(task);
+    });
+    pipelineState.tasks = true;
+    renderTasks();
+    renderPipeline();
+    saveState();
+    toast('Tasks created from meeting summary.');
+  };
+
+  window.shareSummary = function() {
+    page('chat');
+    const av = `<div class="avatar">MP</div>`;
+    document.getElementById('messages').insertAdjacentHTML('beforeend', `
+      <div class="msg mine">${av}<div class="bubble"><div class="name">Mina Park</div><p>Meeting summary shared with the team.</p></div></div>`);
+    toast('Meeting summary shared with the team.');
+  };
+
+  window.saveSummary = function() {
+    pipelineState.summary = true;
+    pipelineState.progress = true;
+    renderPipeline();
+    saveState();
+    toast('Summary saved to project.');
+    page('home');
+  };
+
+  function wireSummaryButtons() {
+    document.querySelectorAll('.summary-actions .btn').forEach(btn => {
+      const text = btn.textContent.trim();
+      if (text.includes('Create Tasks')) btn.onclick = window.createSummaryTasks;
+      if (text.includes('Share with Team')) btn.onclick = window.shareSummary;
+      if (text.includes('Save to Project')) btn.onclick = window.saveSummary;
+    });
+  }
+
+  window.renderTeam = function() {
+    const data = memberData.map(m => {
+      if (balanced && m.n === 'Aisha Rahman') return { ...m, tasks: 2, badge: 'Balanced', cls: 'balanced' };
+      if (balanced && m.n === 'Leo Martinez') return { ...m, tasks: 3, badge: 'Medium workload', cls: 'medium' };
+      return m;
+    });
+    const grid = document.getElementById('memberGrid');
+    if (!grid) return;
+    grid.innerHTML = data.map(m => `
+      <div class="member-card">
+        <div class="member-top">
+          <div class="member-id"><div class="member-avatar">${avatarSVG(m.a, 48)}</div><div><strong>${m.n}</strong><span>${m.role}</span></div></div>
+          <div class="badge ${m.cls}">${m.badge}</div>
+        </div>
+        <div class="workload-person ${m.cls}" style="box-shadow:none;margin-bottom:12px"><div class="workload-count">${m.tasks}</div><div class="workload-label">active tasks</div></div>
+        <div class="member-detail">
+          <div class="detail-box"><span>Availability</span><p>${m.av}</p></div>
+          <div class="detail-box"><span>Avg. progress</span><p>${m.progress}%</p></div>
+        </div>
+        <div class="tags">${m.str.map(s => `<div class="chip">${s}</div>`).join('')}</div>
+        <div style="height:12px"></div>
+        <button class="btn soft" onclick="page('chat')">Message</button>
+      </div>`).join('');
+  };
+
+  function init() {
+    normalizeTasks();
+    injectVisualCards();
+    loadState();
+    if (balanced) updateProgress(64, '↑ +18% this week');
+    renderAiInsightVisual();
+    renderWorkload();
+    renderTasks();
+    renderTeam();
+    renderPipeline();
+    wireSummaryButtons();
+    const chatInput = document.getElementById('chatInput');
+    if (chatInput) chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    saveState();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
+
+<!-- Feedback-based revision patch: cleaner Teamki prototype -->
+<style id="teamki-feedback-patch-styles">
+  /* --- Feedback patch: calmer layouts, clearer interactions --- */
+  #choose.active { background: linear-gradient(145deg, #E0F5FF 0%, #F7FCFF 45%, #DFF5FF 100%); }
+  .choose { grid-template-columns: minmax(360px, .78fr) minmax(560px, 1.22fr); }
+  .choose-left { padding: 54px 48px; }
+  .choose-left h1 { font-size: 42px; max-width: 480px; margin-top: 56px; }
+  .choose-left p { max-width: 460px; }
+  .choose-right { justify-content: flex-start; padding-left: clamp(44px, 7vw, 110px); }
+  .project-panel { max-width: 500px; margin-left: -24px; }
+  .project-card { padding: 19px 20px; }
+  .project-panel .sub { margin-bottom: 20px; }
+
+  .header-actions { position: relative; }
+  .search-wrap { position: relative; width: 300px; }
+  .search-wrap .search { width: 100%; }
+  .search-suggestions {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    background: rgba(255,255,255,.98); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 8px;
+    z-index: 1200; display: none; max-height: 330px; overflow: auto;
+  }
+  .search-suggestions.active { display: grid; gap: 6px; }
+  .search-suggestion {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+    width: 100%; text-align: left; border-radius: 13px; padding: 10px 11px;
+    color: var(--text); background: white; border: 1px solid transparent;
+  }
+  .search-suggestion:hover { background: var(--soft); border-color: #C5E9F9; }
+  .search-type { font-size: 10px; font-weight: 800; color: var(--blue-dark); background: var(--soft); border-radius: 999px; padding: 5px 8px; }
+  .search-suggestion mark { background: #D7F4FF; color: var(--blue-dark); border-radius: 5px; padding: 0 3px; }
+  .search-meta { color: var(--muted); font-size: 11px; font-weight: 700; }
+
+  #homePage > .quick-grid { display: none !important; }
+  .card.compact-card { padding: 18px; }
+  .activity-item p { max-width: 780px; }
+  #dashboardPipelineCard, #chatPipelineCard { display: none !important; }
+
+  .modal-backdrop.active { animation: fadeIn .16s ease; }
+  .modal.clean-ai-modal { width: 720px; padding: 26px; }
+  .ai-plan-list { display: grid; gap: 12px; }
+  .ai-plan-item {
+    display: grid; grid-template-columns: 42px 1fr auto; gap: 13px; align-items: start;
+    background: var(--page); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 15px;
+  }
+  .ai-plan-icon { width: 42px; height: 42px; border-radius: 15px; display: grid; place-items: center; background: white; border: 1px solid var(--line); font-size: 19px; }
+  .ai-plan-title { font-weight: 800; font-size: 14px; margin-bottom: 5px; }
+  .ai-plan-copy { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .ai-plan-tag { font-size: 10.5px; color: var(--blue-dark); background: var(--soft); border: 1px solid #C5E9F9; border-radius: 999px; padding: 6px 9px; font-weight: 800; white-space: nowrap; }
+
+  .chat-input { align-items: flex-end; }
+  .chat-input textarea {
+    flex: 1; min-height: 44px; max-height: 120px; resize: vertical; border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 11px 14px; outline: none;
+    font-size: 13.5px; background: var(--page); transition: var(--transition); font-family: inherit;
+  }
+  .chat-input textarea:focus { border-color: var(--blue); background: white; box-shadow: 0 0 0 4px rgba(77,191,239,.12); }
+  .try-chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .try-chip { font-size: 11px; padding: 7px 10px; border-radius: 999px; background: var(--page); border: 1px solid var(--line-2); color: var(--muted); font-weight: 700; }
+  .try-chip:hover { background: var(--soft); color: var(--blue-dark); }
+
+  .feedback-panel { margin-top: 16px; }
+  .feedback-card {
+    background: white; border: 1px solid var(--line-2); border-radius: var(--radius-lg);
+    padding: 18px; box-shadow: var(--shadow-xs);
+  }
+  .feedback-card h3 { font-family: 'Sora', sans-serif; font-size: 15px; letter-spacing: -.02em; margin-bottom: 4px; }
+  .feedback-card p { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-bottom: 13px; }
+  .reaction-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .reaction-btn {
+    border: 1px solid var(--line); background: var(--page); color: var(--text-2);
+    border-radius: 999px; padding: 8px 11px; font-size: 12px; font-weight: 700;
+  }
+  .reaction-btn:hover { background: var(--soft); color: var(--blue-dark); border-color: #C5E9F9; }
+  .reaction-count { color: var(--muted); margin-left: 4px; font-weight: 800; }
+  .feedback-status { display: flex; flex-wrap: wrap; gap: 5px; }
+  .anonymous-note { margin-top: 12px; color: var(--muted-2); font-size: 11.5px; }
+
+  .team-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .profile-modal-grid { display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: start; }
+  .profile-modal-side { text-align: center; background: var(--page); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 18px; }
+  .student-avatar svg { display: block; }
+
+  .notification-list { display: grid; gap: 10px; }
+  .notification-item {
+    display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: start;
+    background: var(--page); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 13px;
+  }
+  .notification-icon { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: white; border: 1px solid var(--line); }
+  .notification-title { font-weight: 800; font-size: 13px; margin-bottom: 3px; }
+  .notification-text { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .notification-time { color: var(--muted-2); font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+  .create-project-grid { display: grid; gap: 12px; }
+  .create-project-grid .input { height: 46px; }
+
+  @media (max-width: 1100px) {
+    .choose { grid-template-columns: 1fr; }
+    .choose-left { min-height: 340px; }
+    .choose-right { justify-content: center; padding-left: 48px; }
+    .project-panel { margin-left: 0; }
+    .search-wrap { display: none; }
+  }
+</style>
+
+<div id="createProjectModal" class="modal-backdrop" data-frame="Create New Project">
+  <div class="modal small">
+    <div class="modal-head">
+      <div><h2>Create a new project</h2><p class="subtext">Start with the two details students need first: title and due date.</p></div>
+      <button class="close" onclick="closeCreateProject()">✕</button>
+    </div>
+    <div class="create-project-grid">
+      <div><div class="field-label">Project title</div><input id="newProjectTitle" class="input" placeholder="e.g. Interaction Design Final Project" /></div>
+      <div><div class="field-label">Set the due date</div><input id="newProjectDue" class="input" type="date" /></div>
+      <div><div class="field-label">Course / context</div><input id="newProjectContext" class="input" placeholder="e.g. IXD 401 – Spring Studio" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" onclick="confirmCreateProject()">Create project</button>
+      <button class="btn ghost" onclick="closeCreateProject()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="notificationModal" class="modal-backdrop" data-frame="Notifications">
+  <div class="modal small">
+    <div class="modal-head">
+      <div><h2>Notifications</h2><p class="subtext">Recent activity, deadline reminders, and gentle feedback nudges.</p></div>
+      <button class="close" onclick="closeNotifications()">✕</button>
+    </div>
+    <div class="notification-list">
+      <button class="notification-item" onclick="page('files'); closeNotifications();">
+        <div class="notification-icon">💬</div><div><div class="notification-title">Feedback nudge</div><div class="notification-text">Check out Mina's dashboard screens. The team marked them as “Needs review” before prototype freeze.</div></div><div class="notification-time">Now</div>
+      </button>
+      <button class="notification-item" onclick="page('home'); closeNotifications();">
+        <div class="notification-icon">⏰</div><div><div class="notification-title">Deadline reminder</div><div class="notification-text">Prototype freeze is due Mar 22. Two design tasks still need visible progress.</div></div><div class="notification-time">1h</div>
+      </button>
+      <button class="notification-item" onclick="page('files'); closeNotifications();">
+        <div class="notification-icon">📎</div><div><div class="notification-title">Recent activity</div><div class="notification-text">Daniel uploaded Interview Notes – Round 1 and tagged three emerging collaboration themes.</div></div><div class="notification-time">3h</div>
+      </button>
+      <button class="notification-item" onclick="page('tasksTable'); closeNotifications();">
+        <div class="notification-icon">✦</div><div><div class="notification-title">Teamki AI nudge</div><div class="notification-text">Leo’s script task may need clearer ownership. Consider splitting testing evidence and design story.</div></div><div class="notification-time">Today</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="teammateModal" class="modal-backdrop" data-frame="Teammate Profile">
+  <div class="modal small">
+    <div class="modal-head">
+      <div><h2 id="teammateName">Teammate profile</h2><p class="subtext" id="teammateRole">Role and collaboration details</p></div>
+      <button class="close" onclick="closeTeammateProfile()">✕</button>
+    </div>
+    <div id="teammateProfileBody"></div>
+  </div>
+</div>
+
+<script id="teamki-feedback-patch-script">
+(function(){
+  const avatarMeta = {
+    MP: {skin:'#F4C7A1', hair:'#273A4D', shirt:'#66CEF6', bg:'#E2F7FF', name:'Mina Park'},
+    DC: {skin:'#E8B88A', hair:'#243447', shirt:'#7BC6A4', bg:'#E9FFF5', name:'Daniel Cho'},
+    AR: {skin:'#B97855', hair:'#2A2530', shirt:'#B98CFF', bg:'#F2EAFF', name:'Aisha Rahman'},
+    LM: {skin:'#C8895E', hair:'#3B2B25', shirt:'#FFB45C', bg:'#FFF2DE', name:'Leo Martinez'}
+  };
+
+  function initialsFor(id){ return (avatarMeta[id]?.name || id).split(' ').map(x=>x[0]).join('').slice(0,2); }
+
+  function studentAvatar(id, size){
+    const s = size || 48;
+    const initials = initialsFor(id || 'MP');
+    const m = avatarMeta[id] || {name: initials, bg:'#EAF9FF'};
+    const radius = Math.round(s * .33);
+    const fontSize = Math.max(11, Math.round(s * .34));
+    return `<span class="initial-avatar" title="${m.name}" aria-label="${m.name}" style="width:${s}px;height:${s}px;border-radius:${radius}px;font-size:${fontSize}px;background:linear-gradient(135deg, ${m.bg}, #FFFFFF);">${initials}</span>`;
+  }
+  window.avatarSVG = studentAvatar;
+
+  function idFromRandomUserSrc(src){
+    if (!src) return 'MP';
+    if (src.includes('women/44')) return 'MP';
+    if (src.includes('men/32')) return 'DC';
+    if (src.includes('women/56')) return 'AR';
+    if (src.includes('men/75')) return 'LM';
+    return 'MP';
+  }
+
+  function replaceStaticAvatars(){
+    document.querySelectorAll('img[src*="randomuser.me"]').forEach(img => {
+      const id = idFromRandomUserSrc(img.getAttribute('src'));
+      const w = Number(img.getAttribute('width')) || img.clientWidth || 40;
+      const parent = img.parentElement;
+      if (parent) parent.innerHTML = studentAvatar(id, w);
+    });
+    const profileAv = document.getElementById('profileAvatar');
+    if (profileAv) profileAv.innerHTML = studentAvatar('MP', 96);
+  }
+
+  function removeRepeatedHomeElements(){
+    document.querySelectorAll('#homePage .card').forEach(card => {
+      const title = card.querySelector('h3')?.textContent?.trim();
+      if (title === 'Project Clarity' || title === 'Coordination Pipeline') card.remove();
+    });
+    document.getElementById('dashboardPipelineCard')?.remove();
+    document.getElementById('chatPipelineCard')?.remove();
+  }
+
+  function renderTaskModal(){
+    const modal = document.querySelector('#taskModal .modal');
+    if (!modal) return;
+    modal.classList.add('clean-ai-modal');
+    modal.innerHTML = `
+      <div class="modal-head">
+        <div><h2>✦ Coordinate with Teamki AI</h2><p class="subtext">A calmer review window: Teamki suggests a fairer split, but the team decides what to apply.</p></div>
+        <button class="close" onclick="closeTaskModal()">✕</button>
+      </div>
+      <div class="ai-plan-list">
+        <div class="ai-plan-item"><div class="ai-plan-icon">🧩</div><div><div class="ai-plan-title">Move Interview Coding & Theme Tagging to Aisha</div><div class="ai-plan-copy">Aisha has lower current workload and strong data-organization skills. This also removes pressure from Leo before testing work.</div></div><div class="ai-plan-tag">High fit</div></div>
+        <div class="ai-plan-item"><div class="ai-plan-icon">🎤</div><div><div class="ai-plan-title">Split Final Presentation Script into two owners</div><div class="ai-plan-copy">Mina can own the prototype story, while Leo owns testing evidence. This makes the task less vague and easier to complete.</div></div><div class="ai-plan-tag">Clarifies scope</div></div>
+        <div class="ai-plan-item"><div class="ai-plan-icon">⏰</div><div><div class="ai-plan-title">Add a rehearsal checkpoint before Mar 26</div><div class="ai-plan-copy">The deck, script, and prototype depend on one shared rehearsal, so Teamki recommends a visible checkpoint.</div></div><div class="ai-plan-tag">Deadline risk</div></div>
+      </div>
+      <div class="support-note" style="margin-top:14px;">✦ No automatic reassignment. These suggestions are editable and visible to the whole team.</div>
+      <div class="modal-actions">
+        <button class="btn primary" onclick="applySuggestions()">Apply suggestions</button>
+        <button class="btn soft" onclick="toast('Manual edit mode enabled. Review each suggestion before applying.')">Edit manually</button>
+        <button class="btn" onclick="regenerateSuggestions()">Regenerate</button>
+        <button class="btn ghost" onclick="closeTaskModal()">Cancel</button>
+      </div>`;
+  }
+
+  window.openTaskModal = function(){ renderTaskModal(); document.getElementById('taskModal').classList.add('active'); document.getElementById('frameTitle').textContent = '04 AI Task Coordination Modal'; };
+  window.closeTaskModal = function(){ document.getElementById('taskModal').classList.remove('active'); updateFrameTitle(); };
+
+  window.applySuggestions = function(){
+    balanced = true;
+    taskData.forEach(t => {
+      if (t[0] === 'Interview Coding & Theme Tagging') { t[1] = 'Aisha Rahman'; t[3] = 'In Progress'; t[5] = Math.max(t[5], 25); }
+      if (t[0] === 'Final Presentation Script') { t[1] = 'Mina Park + Leo Martinez'; t[3] = 'In Progress'; t[5] = Math.max(t[5], 35); }
+    });
+    closeTaskModal();
+    if (typeof updateProgress === 'function') updateProgress(64, '↑ +18% this week');
+    const insight = document.querySelector('#homePage .ai-card');
+    if (insight) insight.innerHTML = `<div class="card-title"><div><div class="ai-badge"><div class="ai-dot"></div>Teamki AI Insight</div><h3>Task plan updated</h3><div class="hint">Clearer ownership, less pressure</div></div></div><p>Interview Coding is now assigned to Aisha, while Final Presentation Script is split between Mina and Leo. The recommendation keeps the team in control and makes responsibility easier to understand.</p><div class="support-note">No one was blamed. Teamki only suggested a clearer split.</div>`;
+    renderWorkload(); renderTasks(); renderTeam(); renderFiles();
+    toast('Suggestions applied. Workload is clearer now.');
+  };
+
+  window.regenerateSuggestions = function(){
+    renderTaskModal();
+    toast('Teamki refreshed the suggestions with the same calm layout.');
+  };
+
+  window.showNotifications = function(){
+    document.querySelector('.notif-dot')?.remove();
+    document.getElementById('notificationModal').classList.add('active');
+    document.getElementById('frameTitle').textContent = 'Notifications';
+  };
+  window.closeNotifications = function(){ document.getElementById('notificationModal').classList.remove('active'); updateFrameTitle(); };
+
+  window.createProject = function(){
+    document.getElementById('createProjectModal').classList.add('active');
+    document.getElementById('newProjectTitle').focus();
+    document.getElementById('frameTitle').textContent = 'Create New Project';
+  };
+  window.closeCreateProject = function(){ document.getElementById('createProjectModal').classList.remove('active'); updateFrameTitle(); };
+  window.confirmCreateProject = function(){
+    const title = document.getElementById('newProjectTitle').value.trim();
+    const dueRaw = document.getElementById('newProjectDue').value;
+    const context = document.getElementById('newProjectContext').value.trim() || 'New workspace · 1 member';
+    if (!title) { toast('Add a project title first.'); return; }
+    const dueText = dueRaw ? new Date(dueRaw + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'TBD';
+    const panel = document.querySelector('.project-panel');
+    const card = document.createElement('div');
+    card.className = 'project-card selected';
+    card.innerHTML = `<div class="project-top"><div class="project-title">${escapeHTML(title)}</div><div class="due">Due ${escapeHTML(dueText)}</div></div><div class="mini-progress"><span style="width:0%"></span></div><div class="mini-row"><span>${escapeHTML(context)}</span><span>0%</span></div>`;
+    document.querySelectorAll('.project-card').forEach(c => c.classList.remove('selected'));
+    card.addEventListener('click', () => selectProject(card));
+    panel.insertBefore(card, panel.querySelector('.full-btn'));
+    selectProject(card);
+    closeCreateProject();
+    document.getElementById('newProjectTitle').value = '';
+    document.getElementById('newProjectDue').value = '';
+    document.getElementById('newProjectContext').value = '';
+    toast('Project created with a due date.');
+  };
+
+  function rewireCreateButton(){
+    const btn = document.querySelector('.project-panel .btn.ghost.full-btn');
+    if (!btn || btn.dataset.rewired === 'true') return;
+    const clone = btn.cloneNode(true);
+    clone.dataset.rewired = 'true';
+    clone.textContent = '+ Create a new project';
+    clone.onclick = window.createProject;
+    btn.replaceWith(clone);
+  }
+
+  function setupSearch(){
+    const input = document.getElementById('globalSearch');
+    if (!input || input.dataset.enhanced === 'true') return;
+    input.dataset.enhanced = 'true';
+    const wrap = document.createElement('div');
+    wrap.className = 'search-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const box = document.createElement('div');
+    box.id = 'searchSuggestions';
+    box.className = 'search-suggestions';
+    wrap.appendChild(box);
+
+    const makeResult = (label, type, meta, q, action) => {
+      const safeLabel = escapeHTML(label).replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>');
+      return `<button class="search-suggestion" data-action="${action}"><span class="search-type">${type}</span><strong>${safeLabel}</strong><span class="search-meta">${escapeHTML(meta)}</span></button>`;
+    };
+    function refresh(){
+      const q = input.value.trim();
+      if (!q) { box.classList.remove('active'); box.innerHTML = ''; return; }
+      const query = q.toLowerCase();
+      const tasks = taskData.map((t,i)=>({t,i})).filter(({t}) => t[0].toLowerCase().includes(query) || t[1].toLowerCase().includes(query)).slice(0,4);
+      const files = fileData.map((f,i)=>({f,i})).filter(({f}) => f[0].toLowerCase().includes(query) || f[1].toLowerCase().includes(query) || f[2].toLowerCase().includes(query)).slice(0,4);
+      const html = [
+        ...tasks.map(({t,i}) => makeResult(t[0], 'Task', `${t[1]} · ${t[2]}`, q, `task:${i}`)),
+        ...files.map(({f,i}) => makeResult(f[0], 'File', `${f[1]} · ${f[2]}`, q, `file:${i}`))
+      ].join('') || `<div class="search-suggestion"><span class="search-type">No match</span><strong>Try “script”, “deck”, “interview”, or “prototype”.</strong><span></span></div>`;
+      box.innerHTML = html;
+      box.classList.add('active');
+      box.querySelectorAll('[data-action]').forEach(btn => btn.onclick = () => openSearchAction(btn.dataset.action));
+    }
+    input.addEventListener('input', refresh);
+    input.addEventListener('focus', refresh);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        const first = box.querySelector('[data-action]');
+        if (first) openSearchAction(first.dataset.action);
+      }
+      if (e.key === 'Escape') box.classList.remove('active');
+    }, true);
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) box.classList.remove('active'); });
+  }
+
+  function openSearchAction(action){
+    const [type, indexRaw] = action.split(':');
+    const index = Number(indexRaw);
+    document.getElementById('searchSuggestions')?.classList.remove('active');
+    if (type === 'task') { page('tasksTable'); toast('Opened task keyword: ' + taskData[index][0]); }
+    if (type === 'file') { page('files'); toast('Opened file keyword: ' + fileData[index][0]); }
+  }
+
+  const meetingFullData = {
+    'Weekly Studio Sync – Week 5': {
+      meta:'Mar 12, 2026 · 48 min · 4 attendees',
+      goal:'Align on prototype direction, distribute remaining research synthesis, and decide on testing approach.',
+      points:['Interview coding is behind schedule and needs a clear owner.','Prototype direction should focus on a card-based dashboard flow.','Leo is overloaded across presentation and testing.','The team needs one usability testing plan before prototype freeze.'],
+      decisions:['Move forward with the dashboard-based prototype direction.','Run usability tests with 5 participants next week.','Reassign Interview Coding & Theme Tagging to Aisha.'],
+      actions:[['Finalize dashboard and task-board screens','Mina Park','Mar 22'],['Code remaining interview transcripts','Aisha Rahman','Mar 20'],['Write usability test script and consent intro','Leo Martinez','Mar 19'],['Connect findings to CSCW literature','Daniel Cho','Mar 24']]
+    },
+    'Prototype Critique': {
+      meta:'Mar 09, 2026 · 32 min · 4 attendees',
+      goal:'Review critique feedback and decide which interface revisions are necessary for a clearer high-fidelity prototype.',
+      points:['The AI coordination window felt too dense and visually misaligned.','The dashboard had repeated shortcut buttons that duplicated the sidebar.','Profile visuals did not feel student-friendly enough.','The project-selection screen needed stronger center alignment.'],
+      decisions:['Remove repeated dashboard shortcuts.','Simplify the AI coordination modal into a calm recommendation list.','Replace photo portraits with friendly illustrated student avatars.'],
+      actions:[['Clean dashboard visual hierarchy','Mina Park','Mar 12'],['Revise AI modal layout','Mina Park','Mar 13'],['Prepare feedback-based prototype notes','Daniel Cho','Mar 14']]
+    },
+    'Mid-term Review': {
+      meta:'Mar 01, 2026 · 55 min · 4 attendees',
+      goal:'Validate the collaboration problem framing and connect prototype decisions to field research findings.',
+      points:['Students often discover hidden workload imbalance too late.','Informal leaders carry invisible coordination labor.','Teams need supportive nudges, not surveillance.','Professors may need a privacy-bounded overview rather than detailed chat access.'],
+      decisions:['Frame Teamki around clarity, fairness, and gentle coordination.','Keep AI suggestions editable and non-automatic.','Use workload and deadline visibility as the main dashboard logic.'],
+      actions:[['Rewrite problem statement','Daniel Cho','Mar 04'],['Map interview codes to design requirements','Aisha Rahman','Mar 05'],['Update storyboard around hidden labor','Leo Martinez','Mar 06']]
+    },
+    'Kickoff': {
+      meta:'Feb 18, 2026 · 28 min · 4 attendees',
+      goal:'Confirm project scope, team roles, early milestones, and shared communication norms.',
+      points:['The team chose student group-work coordination as the main problem area.','Everyone agreed to use one shared project room for tasks, files, and chat.','Initial roles were based on strengths, but remained flexible.','The team wanted AI to support coordination without replacing student decision-making.'],
+      decisions:['Study university project teams as the target user group.','Prototype core screens: dashboard, tasks, chat, files, team, and profile.','Use March 28 as the final review deadline.'],
+      actions:[['Create initial project workspace','Mina Park','Feb 19'],['Collect first interview participants','Aisha Rahman','Feb 22'],['Draft literature search keywords','Daniel Cho','Feb 23'],['Plan first team check-in','Leo Martinez','Feb 24']]
+    }
+  };
+
+  function renderMeetingSummary(title){
+    const d = meetingFullData[title] || meetingFullData['Weekly Studio Sync – Week 5'];
+    const card = document.querySelector('.summary-card');
+    if (!card) return;
+    card.innerHTML = `
+      <div class="badge balanced" style="display:inline-flex;align-items:center;gap:6px;"><div class="ai-dot"></div>Teamki AI · generated 2 min after meeting</div>
+      <h2>${escapeHTML(title)}</h2>
+      <div class="meta">${escapeHTML(d.meta)}</div>
+      <div class="summary-section"><h3>Meeting Goal</h3><p>${escapeHTML(d.goal)}</p></div>
+      <div class="summary-section"><h3>Key Discussion Points</h3><ul>${d.points.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul></div>
+      <div class="summary-section"><h3>Decisions Made</h3><ul>${d.decisions.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul></div>
+      <div class="summary-section"><h3>Action Items</h3><div class="card table-card" style="box-shadow:none;border-radius:14px;margin-top:4px"><table><thead><tr><th>Task</th><th>Owner</th><th>Deadline</th></tr></thead><tbody>${d.actions.map(a=>`<tr><td>${escapeHTML(a[0])}</td><td>${escapeHTML(a[1])}</td><td>${escapeHTML(a[2])}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="summary-actions"><button class="btn" onclick="editSummary()">Edit Summary</button><button class="btn primary" onclick="createSummaryTasks()">Create Tasks</button><button class="btn soft" onclick="shareSummary()">Share with Team</button><button class="btn primary" onclick="saveSummary()">Save to Project</button></div>`;
+  }
+
+  function rewireMeetingButtons(){
+    document.querySelectorAll('.meeting-list button').forEach(btn => {
+      const clone = btn.cloneNode(true);
+      clone.onclick = () => {
+        document.querySelectorAll('.meeting-list button').forEach(b => b.classList.remove('active'));
+        clone.classList.add('active');
+        renderMeetingSummary(clone.textContent.trim());
+        toast(clone.textContent.trim() + ' opened.');
+      };
+      btn.replaceWith(clone);
+    });
+    renderMeetingSummary('Weekly Studio Sync – Week 5');
+  }
+
+  const feedbackData = {
+    'Final Presentation Deck v2': {'Needs review':2, 'Almost done':1},
+    'Figma Prototype Link': {'Looks clear':3, 'Next stage':2},
+    'Final Research Report Draft': {'Needs evidence':2},
+    'Interview Notes – Round 1': {'Useful':4}
+  };
+  const safeReactions = ['Looks clear','Needs review','Almost done','Needs evidence','Next stage','Confusing','Useful'];
+  let activeFeedbackFile = 'Final Presentation Deck v2';
+
+  window.addFeedbackReaction = function(file, reaction){
+    if (!safeReactions.includes(reaction)) { toast('Only constructive feedback keywords are allowed.'); return; }
+    feedbackData[file] = feedbackData[file] || {};
+    feedbackData[file][reaction] = (feedbackData[file][reaction] || 0) + 1;
+    activeFeedbackFile = file;
+    renderFiles();
+    toast('Anonymous reaction added: ' + reaction);
+  };
+
+  window.renderFiles = function(){
+    const head = document.querySelector('#filesPage thead tr');
+    if (head) head.innerHTML = '<th>File Name</th><th>Type</th><th>Owner</th><th>Updated</th><th>Feedback status</th>';
+    const rows = fileData.filter(f => activeFileCategory === 'All files' || f[4] === activeFileCategory || f[1] === activeFileCategory.replace(/s$/, ''));
+    const tbody = document.getElementById('fileTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(f => {
+      const reactions = feedbackData[f[0]] || {};
+      const status = Object.entries(reactions).slice(0,3).map(([k,v]) => `<span class="chip">${escapeHTML(k)} ${v}</span>`).join('') || '<span class="chip">No feedback yet</span>';
+      return `<tr class="file-row" onclick="activeFeedbackFile='${escapeHTML(f[0])}'; renderFiles(); toast('${escapeHTML(f[0])} selected for feedback.')"><td><strong>${escapeHTML(f[0])}</strong></td><td>${escapeHTML(f[1])}</td><td>${escapeHTML(f[2])}</td><td>${escapeHTML(f[3])}</td><td><div class="feedback-status">${status}</div></td></tr>`;
+    }).join('');
+    renderFeedbackPanel();
+  };
+
+  function renderFeedbackPanel(){
+    const filesSection = document.querySelector('#filesPage section');
+    if (!filesSection) return;
+    let panel = document.getElementById('anonymousFeedbackPanel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'anonymousFeedbackPanel';
+      panel.className = 'feedback-panel';
+      filesSection.appendChild(panel);
+    }
+    const selected = activeFeedbackFile || 'Final Presentation Deck v2';
+    const counts = feedbackData[selected] || {};
+    panel.innerHTML = `<div class="feedback-card"><h3>Anonymous feedback reactions</h3><p>Students react with constructive keywords, like Instagram reactions for project work. Free-text insults are not allowed; the team only sees meaning: review needed, almost done, clear, or ready for the next stage.</p><div class="hint" style="margin-bottom:8px">Selected file: <strong>${escapeHTML(selected)}</strong></div><div class="reaction-row">${safeReactions.map(r => `<button class="reaction-btn" onclick="addFeedbackReaction('${escapeHTML(selected)}','${escapeHTML(r)}')">${escapeHTML(r)} <span class="reaction-count">${counts[r] || 0}</span></button>`).join('')}</div><div class="anonymous-note">Anonymous mode protects the person giving feedback, while keyword limits keep the feedback useful and non-insulting.</div></div>`;
+  }
+
+  window.renderTeam = function(){
+    const data = memberData.map(m => {
+      if (balanced && m.n === 'Aisha Rahman') return { ...m, tasks: 2, badge: 'Balanced', cls: 'balanced' };
+      if (balanced && m.n === 'Leo Martinez') return { ...m, tasks: 3, badge: 'Medium workload', cls: 'medium' };
+      return m;
+    });
+    const grid = document.getElementById('memberGrid');
+    if (!grid) return;
+    grid.innerHTML = data.map(m => `<div class="member-card"><div class="member-top"><div class="member-id"><div class="member-avatar">${studentAvatar(m.a, 48)}</div><div><strong>${m.n}</strong><span>${m.role}</span></div></div><div class="badge ${m.cls}">${m.badge}</div></div><div class="workload-person ${m.cls}" style="box-shadow:none;margin-bottom:12px"><div class="workload-count">${m.tasks}</div><div class="workload-label">active tasks</div></div><div class="member-detail"><div class="detail-box"><span>Availability</span><p>${m.av}</p></div><div class="detail-box"><span>Avg. progress</span><p>${m.progress}%</p></div></div><div class="tags">${m.str.map(s => `<div class="chip">${escapeHTML(s)}</div>`).join('')}</div><div class="team-actions"><button class="btn soft" onclick="openTeammateProfile('${m.a}')">View profile</button><button class="btn" onclick="page('chat'); focusChat('Hi ${m.n}, ')">Message</button></div></div>`).join('');
+  };
+
+  window.openTeammateProfile = function(id){
+    const m = memberData.find(x => x.a === id) || memberData[0];
+    document.getElementById('teammateName').textContent = m.n;
+    document.getElementById('teammateRole').textContent = m.role;
+    document.getElementById('teammateProfileBody').innerHTML = `<div class="profile-modal-grid"><div class="profile-modal-side"><div class="large-avatar" style="margin:0 auto 12px">${studentAvatar(m.a, 96)}</div><div class="badge ${m.cls}">${m.badge}</div></div><div><div class="info-grid"><div class="detail-box"><span>Availability</span><p>${m.av}</p></div><div class="detail-box"><span>Active tasks</span><p>${m.tasks}</p></div><div class="detail-box"><span>Avg. progress</span><p>${m.progress}%</p></div><div class="detail-box"><span>Best support</span><p>${m.cls === 'over' ? 'Clarify scope' : 'Give clear task brief'}</p></div></div><div class="profile-section" style="margin-top:16px"><h3>Strengths</h3><div class="tags">${m.str.map(s=>`<div class="chip">${escapeHTML(s)}</div>`).join('')}</div></div><div class="profile-section"><h3>Collaboration note</h3><p style="line-height:1.7;color:var(--text-2);font-size:13.5px;margin:0">This profile helps teammates understand how to assign work respectfully and avoid hidden coordination pressure.</p></div></div></div>`;
+    document.getElementById('teammateModal').classList.add('active');
+    document.getElementById('frameTitle').textContent = 'Teammate Profile';
+  };
+  window.closeTeammateProfile = function(){ document.getElementById('teammateModal').classList.remove('active'); updateFrameTitle(); };
+
+  function setupChatInput(){
+    const old = document.getElementById('chatInput');
+    if (!old || old.tagName === 'TEXTAREA') return;
+    const ta = document.createElement('textarea');
+    ta.id = 'chatInput';
+    ta.placeholder = 'Write to your team or test Teamki AI, e.g. “Can you turn this into tasks?”';
+    ta.value = old.value || '';
+    old.replaceWith(ta);
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    const side = document.querySelector('#chatPage .side-panel');
+    if (side && !document.getElementById('chatTestPrompts')) {
+      const c = document.createElement('div');
+      c.id = 'chatTestPrompts';
+      c.className = 'mini-card';
+      c.innerHTML = `<h4>Test the chat</h4><div class="side-list"><div>Try messages that mention a deadline, unclear ownership, or feedback needed.</div></div><div class="try-chip-row"><button class="try-chip" onclick="focusChat('I am not sure who should own the final script before Mar 25.')">Unclear owner</button><button class="try-chip" onclick="focusChat('The deck is almost done but needs review from everyone.')">Needs review</button><button class="try-chip" onclick="focusChat('Can Teamki turn this discussion into tasks?')">Create tasks</button></div>`;
+      side.appendChild(c);
+    }
+  }
+
+  window.sendMessage = function(){
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) { toast('Write a message first.'); return; }
+    const messages = document.getElementById('messages');
+    messages.insertAdjacentHTML('beforeend', `<div class="msg mine"><div class="avatar" style="padding:0;overflow:hidden;background:none;border-radius:14px">${studentAvatar('MP',40)}</div><div class="bubble"><div class="name">Mina Park</div><p>${escapeHTML(text)}</p></div></div>`);
+    input.value = '';
+    let aiText = '';
+    if (/who|owner|own|responsib|script/i.test(text)) aiText = 'I can help clarify ownership. Suggested split: Mina owns the prototype story, Leo owns testing evidence, and Daniel checks the literature connection.';
+    else if (/review|feedback|almost done|deck/i.test(text)) aiText = 'I marked this as a feedback nudge. In Files, teammates can react with “Needs review,” “Almost done,” or “Next stage” without writing harsh comments.';
+    else if (/task|tasks|turn/i.test(text)) aiText = 'I found possible action items: define owner, set due date, and choose whether the item needs review before moving to the next stage.';
+    else if (/deadline|due|late/i.test(text)) aiText = 'Deadline risk noted. The closest checkpoint is prototype freeze on Mar 22, so Teamki recommends confirming owners today.';
+    else aiText = 'I understood. I can watch for action items, unclear ownership, deadlines, and feedback requests while the team keeps chatting naturally.';
+    messages.insertAdjacentHTML('beforeend', `<div class="msg ai-msg"><div class="avatar">AI</div><div class="bubble"><div class="name">Teamki AI</div><p>${escapeHTML(aiText)}</p></div></div>`);
+    messages.scrollTop = messages.scrollHeight;
+    toast('Message sent. Teamki AI responded.');
+  };
+
+  window.focusChat = function(text){
+    page('chat');
+    const input = document.getElementById('chatInput');
+    input.value = text;
+    input.focus();
+  };
+  window.insertAiDraft = function(){ focusChat('Could Teamki help us clarify who owns the final script and what needs feedback before Mar 25?'); };
+
+  function refreshAll(){
+    removeRepeatedHomeElements();
+    rewireCreateButton();
+    setupSearch();
+    rewireMeetingButtons();
+    setupChatInput();
+    replaceStaticAvatars();
+    renderTaskModal();
+    renderFiles();
+    renderTeam();
+    removeRepeatedHomeElements();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshAll);
+  else refreshAll();
+})();
+</script>
+
+</body>
+</html>
